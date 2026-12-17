@@ -1355,13 +1355,13 @@ function buildView(){
   function hand(s,amount){
     var depth=1.02+0.52*amount;
     var u=depth*tv, w=depth*th;
-    var eX=(0.50*s-0.22*s*amount+idleX*s)*w;
-    var eY=(-0.58+0.20*amount-(vacRise>0.5?0.12:0)+idleY)*u;
+    var eX=(0.43*s-0.20*s*amount+idleX*s)*w;
+    var eY=(-0.44+0.16*amount-(vacRise>0.5?0.10:0)+idleY)*u;
     var eZ=depth;
-    var hw=0.088*w, hh=0.082*u, hd=0.070*u;
+    var hw=0.098*w, hh=0.092*u, hd=0.075*u;
     var g=1+0.12*amount;
-    camBox(eX+s*hw*0.25,eY-hh*0.25,eZ-hd*3.2,hw*0.82,hh*0.80,hd*2.1,sleeve);
-    camBox(eX,eY,eZ-hd*1.45,hw*0.92,hh*0.92,hd*0.42,cuff);
+    camBox(eX+s*hw*0.22,eY-hh*0.22,eZ-hd*2.3,hw*0.80,hh*0.78,hd*1.55,sleeve);
+    camBox(eX,eY,eZ-hd*1.20,hw*0.90,hh*0.90,hd*0.40,cuff);
     camBox(eX,eY,eZ-hd*0.30,hw*g,hh*g,hd*0.95,skin);
     for(var kn=0;kn<4;kn++){
       camBox(eX+(-0.050+0.0333*kn)*w,eY+hh*0.42,eZ+hd*0.75,hw*0.135,hh*0.28,hd*0.26,skin2);
@@ -2713,7 +2713,7 @@ function loop(t){
   lastT=t;
   if(dt<0) dt=0;
   if(dt>0.05) dt=0.05;
-  if(lobbyMode) lobbyYaw+=dt*0.32;
+  if(lobbyMode) lobbyYaw=3.14159+Math.sin(gameT*0.55)*0.55;
   netTick(dt);
   if(!paused) update(dt);
   if(worldDirty) buildWorld();
