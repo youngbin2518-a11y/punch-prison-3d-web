@@ -1011,11 +1011,11 @@ var FS=[
 '  vec3 L=normalize(vec3(0.55,0.95,0.30));',
 '  float diff=max(dot(n,L),0.0);',
 '  float sky=0.5+0.5*n.y;',
-'  vec3 col=base*(0.30+0.62*diff+0.16*sky);',
-'  float lamp=1.0/(1.0+vDist*vDist*0.020);',
-'  col*=0.55+0.85*lamp;',
-'  col+=vec3(1.0,0.62,0.30)*0.055*lamp*(1.0-abs(n.y));',
-'  float ao=mix(0.70,1.0,smoothstep(0.0,1.35,vPos.y));',
+'  vec3 col=base*(0.58+0.50*diff+0.18*sky);',
+'  float lamp=1.0/(1.0+vDist*vDist*0.010);',
+'  col*=0.80+0.45*lamp;',
+'  col+=vec3(1.0,0.62,0.30)*0.045*lamp*(1.0-abs(n.y));',
+'  float ao=mix(0.82,1.0,smoothstep(0.0,1.35,vPos.y));',
 '  col*=mix(ao,1.0,abs(n.y));',
 '  col*=uTint;',
 '  gl_FragColor=vec4(mix(col,uFog,fog),1.0);',
@@ -2037,7 +2037,7 @@ function update(dt){
 
 /* ===================== render ===================== */
 var projMat=new Float32Array(16), viewMat=new Float32Array(16), vpMat=new Float32Array(16);
-var fog={n:9.5,f:52};
+var fog={n:18,f:72};
 function viewFov(){
   var aspect=glCanvas.width/Math.max(1,glCanvas.height);
   /* 세로 화면에서도 시원하게 : 기본 시야각을 넓히고, 초광각은 가로 104도에서 멈춘다 */
@@ -2092,8 +2092,8 @@ function render(){
   gl.useProgram(prog);
   gl.uniformMatrix4fv(U.vp,false,vpMat);
   gl.uniform3f(U.eye,ex,ey,ez);
-  gl.uniform3f(U.fog,0.055,0.046,0.040);
-  var tint=rageOn()?[1.20,0.84,0.78]:[1.10,1.10,1.14];
+  gl.uniform3f(U.fog,0.120,0.128,0.145);
+  var tint=rageOn()?[1.20,0.84,0.78]:[1.02,1.02,1.05];
   gl.uniform3f(U.tint,tint[0],tint[1],tint[2]);
   gl.uniform1f(U.near,fog.n);
   gl.uniform1f(U.far,fog.f);
