@@ -142,17 +142,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hint.gone{opacity:0}
 
 /* ---------- overlays ---------- */
-.ovl{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:18px;
+.ovl{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:14px;
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   background:radial-gradient(ellipse at 50% 38%,rgba(12,14,19,.86),rgba(2,3,5,.96));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .ovl.hide{display:none}
-.card{width:100%;max-width:432px;max-height:86vh;overflow:auto;border-radius:18px;padding:18px 15px 15px;
+/* margin:auto = 자리가 있으면 가운데, 세로가 짧으면 위부터 스크롤(카드 상단이 잘리지 않게) */
+.card{width:100%;max-width:432px;max-height:86vh;overflow:auto;margin:auto;border-radius:18px;padding:18px 15px 15px;
   background:linear-gradient(180deg,#1a1d23,#0c0e12);border:1px solid rgba(255,255,255,.1);
   box-shadow:0 26px 64px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06)}
 .card::-webkit-scrollbar{width:0}
 .card h2{font-family:var(--font-title);font-size:21px;margin:0 0 3px;letter-spacing:.6px;font-weight:400}
 .card .sub{font-size:11.5px;color:var(--dim);margin-bottom:13px;line-height:1.5}
 .hr{height:1px;background:linear-gradient(90deg,rgba(255,255,255,.13),rgba(255,255,255,0));margin:12px 0}
-.bigBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:13px;
+.bigBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:14px 13px;min-height:50px;line-height:1.35;
   border-radius:12px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#2a2f38,#171a20);
   color:#eaeef4;font-family:var(--font-kr);font-size:14px;font-weight:600;letter-spacing:.2px}
 .bigBtn:active{transform:scale(.985)}
@@ -160,6 +162,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   box-shadow:0 8px 22px rgba(220,150,40,.28)}
 .bigBtn.danger{background:linear-gradient(180deg,#4a1c1c,#2a0d0d);border-color:rgba(255,90,80,.3);color:#ffb3ac}
 .bigBtn.ghost{background:transparent;border-color:rgba(255,255,255,.12);color:#aab3bf}
+.bigBtn.jade{background:linear-gradient(180deg,rgba(57,240,200,.24),rgba(10,60,52,.9));border-color:rgba(90,255,225,.4);color:#b6fff0}
+/* ===== 감옥 메뉴: 손가락 오터치 방지용 넉넉한 간격 ===== */
+#ovlMenu .card{display:flex;flex-direction:column;gap:12px;padding:20px 16px 16px}
+#ovlMenu .card>*{margin-top:0;margin-bottom:0}
+#ovlMenu .hr{margin:3px 0}
+#ovlMenu h2{font-size:22px}
+#ovlMenu .sub{line-height:1.5}
+#ovlMenu .bigBtn{margin-top:0;min-height:54px;padding:15px 14px;font-size:14.5px;text-align:center}
+.confirmBox{display:flex;flex-direction:column;gap:10px;padding:12px 12px 13px;border-radius:14px;
+  background:rgba(255,90,80,.07);border:1px solid rgba(255,90,80,.28)}
+.confirmBox.jade{background:rgba(57,240,200,.07);border-color:rgba(57,240,200,.28)}
+.confirmBox .csub{font-size:11.5px;line-height:1.55;color:#ffc9c4}
+.confirmBox.jade .csub{color:#b6fff0}
+.confirmBox .bigBtn{margin-top:0;min-height:48px}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
 .stat{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
 .stat .k{font-size:9.5px;color:#8b95a1;letter-spacing:.4px}
@@ -279,6 +295,18 @@ body.lobby #vig{opacity:.55}
 #teamDots{display:flex;gap:3px}
 #teamDots i{width:9px;height:9px;border-radius:50%;display:block;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 6px rgba(0,0,0,.5)}
+/* 접속 중인 죄수 칩 (색 점 + 닉네임) */
+#teamChips{position:absolute;top:calc(env(safe-area-inset-top) + 40px);left:50%;transform:translateX(-50%);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:min(76vw,430px);pointer-events:none;z-index:2}
+#teamChips .chip{display:inline-flex;align-items:center;gap:5px;max-width:124px;padding:3px 9px 3px 7px;
+  border-radius:999px;font-size:10.5px;line-height:1.25;color:#dbe6f0;white-space:nowrap;overflow:hidden;
+  background:rgba(8,11,16,.7);border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 3px 10px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#teamChips .chip>span{overflow:hidden;text-overflow:ellipsis}
+#teamChips .chip i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;display:block;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#teamChips .chip.me{border-color:rgba(255,180,60,.55);color:#ffe9c4;background:rgba(30,22,6,.72)}
+#teamChips .chip.away{opacity:.55}
 @media (min-width:820px){
   .lbBrand{font-size:32px}
   .lobbyWrap{max-width:560px}
@@ -302,7 +330,7 @@ body.lobby #vig{opacity:.55}
 .lbBtn.hide{display:none}
 
 /* ===== top-right buttons ===== */
-.trBtns{display:flex;gap:5px;pointer-events:auto}
+.trBtns{display:flex;gap:8px;pointer-events:auto}
 #shopBtn{background:linear-gradient(180deg,rgba(255,206,110,.26),rgba(30,33,39,.94));border-color:rgba(255,190,90,.38)}
 
 /* ===== money / tank dial / hotbar / discovery ===== */
@@ -358,8 +386,9 @@ body.lobby #vig{opacity:.55}
   background:linear-gradient(180deg,rgba(20,24,31,.96),rgba(8,10,14,.97));border:1px solid rgba(255,255,255,.1);
   box-shadow:0 14px 40px rgba(0,0,0,.6)}
 #chatPanel.hide{display:none}
-.qcRow{display:flex;gap:5px;flex-wrap:wrap}
-.qc{flex:1 1 auto;padding:7px 9px;border-radius:9px;font-size:11px;color:#d9fff6;white-space:nowrap;
+.qcRow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qc{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:10px 8px;
+  border-radius:11px;font-size:12px;color:#d9fff6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:rgba(57,240,200,.1);border:1px solid rgba(57,240,200,.3);font-family:var(--font-kr)}
 .qc:active{transform:scale(.97)}
 .ciRow{display:flex;gap:6px}
@@ -403,9 +432,13 @@ body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;tra
   body.landscape-ui .glabel{width:34px;font-size:7.5px}
   body.landscape-ui .gval{font-size:7.5px;min-width:26px}
   body.landscape-ui .gtrack{height:5px}
-  body.landscape-ui #topRight{top:calc(env(safe-area-inset-top) + 6px);right:8px;gap:4px}
-  body.landscape-ui .trBtns{gap:4px}
-  body.landscape-ui .square{width:28px;height:28px;font-size:13px;border-radius:8px}
+  body.landscape-ui #topRight{top:calc(env(safe-area-inset-top) + 6px);right:8px;gap:6px}
+  body.landscape-ui .trBtns{gap:10px}
+  body.landscape-ui .square{width:34px;height:34px;font-size:15px;border-radius:9px}
+  body.landscape-ui #ovlMenu .card{gap:14px;padding:18px 15px 15px}
+  body.landscape-ui #ovlMenu .bigBtn{min-height:52px;padding:14px 12px;font-size:13.5px}
+  body.landscape-ui #ovlMenu .confirmBox{gap:9px}
+  body.landscape-ui .confirmBox .bigBtn{min-height:46px}
   body.landscape-ui #radarWrap{width:60px;height:60px;border-radius:9px}
   body.landscape-ui #mission{top:calc(env(safe-area-inset-top) + 4px);font-size:10px;padding:3px 8px;gap:5px}
   body.landscape-ui #mission .mk{font-size:9px}
@@ -429,8 +462,11 @@ body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;tra
   body.landscape-ui #hint{bottom:calc(env(safe-area-inset-bottom) + 66px);font-size:9.5px;max-width:46%;padding:5px 10px;line-height:1.4}
   body.landscape-ui #chatLog{bottom:calc(env(safe-area-inset-bottom) + 150px);width:min(44%,260px)}
   body.landscape-ui #chatLog .cm{font-size:10.5px;padding:3px 8px}
-  body.landscape-ui #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 148px);left:50%;transform:translateX(-50%);width:min(420px,80vw)}
-  body.landscape-ui .qc{padding:6px 8px;font-size:10.5px}
+  body.landscape-ui .qcRow{grid-template-columns:repeat(3,1fr);gap:7px}
+  body.landscape-ui .qc{min-height:36px;padding:7px 6px;font-size:10.5px}
+  body.landscape-ui #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 148px);left:50%;transform:translateX(-50%);width:min(460px,56%);max-height:calc(100% - 156px);overflow-y:auto}
+  body.landscape-ui #teamChips{top:calc(env(safe-area-inset-top) + 30px);gap:4px;max-width:66vw}
+  body.landscape-ui #teamChips .chip{font-size:9.5px;padding:2px 7px 2px 6px;max-width:104px}
   body.landscape-ui #ovlLobby .lobbyTop{top:calc(env(safe-area-inset-top) + 6px)}
   body.landscape-ui .lbBrand{font-size:19px}
   body.landscape-ui .lbSub, body.landscape-ui .lbBadge{display:none}
@@ -459,6 +495,10 @@ body.landscape-ui.tiny-ui #actions{width:124px;height:124px}
   body.landscape-ui.tiny-ui #gauges{width:104px}
   body.landscape-ui.tiny-ui #chatLog{width:min(40%,210px)}
   body.landscape-ui.tiny-ui #hint{display:none!important}
+  body.landscape-ui.tiny-ui .trBtns{gap:9px}
+  body.landscape-ui.tiny-ui .square{width:32px;height:32px;font-size:14px}
+  body.landscape-ui.tiny-ui #teamChips{max-width:58vw;gap:3px}
+  body.landscape-ui.tiny-ui .chip{font-size:9px;padding:2px 6px 2px 5px}
 
 /* ===== 세로 화면을 90도 돌려 가로로 강제 (카카오톡 인앱·회전 잠금 대응) =====
    body 에 transform 을 걸면 position:fixed 자식들이 body 박스를 기준으로 잡힌다.
@@ -467,7 +507,9 @@ body.force-land{position:fixed;left:0;top:0;margin:0;overflow:hidden;
   transform-origin:0 0;background:#070609;touch-action:none}
 body.force-land #gl,body.force-land #fx,body.force-land #vig,body.force-land #rage,body.force-land #hud{position:absolute}
 /* 회전 상태에서는 vh 가 세로 화면 기준이라 팬널이 화면을 넘친다 -> % 로 바꿔준다 */
-body.force-land .card{max-height:88%}
+body.force-land .ovl{padding:8px 14px}
+body.force-land .card{max-height:100%}
+body.force-land #chatPanel{width:min(560px,60%);max-height:calc(100% - 150px);overflow-y:auto}
 body.force-land .lbBottom{max-height:88%}
 body.force-land .lobbyWrap{max-height:100%}
 </style>
@@ -506,6 +548,7 @@ body.force-land .lobbyWrap{max-height:100%}
   <div id="tgt" class="hide"><div id="tgtName">흙벽</div><div class="tb"><i id="tgtFill"></i></div></div>
 
   <div id="mission"><span class="mk">🔑</span><b id="keyNum">0</b><span style="opacity:.55">/3</span><span class="msep"></span><div id="teamDots"></div></div>
+  <div id="teamChips"></div>
 
   <div id="ctxRow">
     <button class="ctx hide" id="btnNote">📜 쪽지 읽기</button>
@@ -542,6 +585,9 @@ body.force-land .lobbyWrap{max-height:100%}
       <button class="qc" type="button" data-q="여기 도와줘!">🆘 여기 도와줘!</button>
       <button class="qc" type="button" data-q="열쇠 찾았어!">🔑 열쇠 찾았어!</button>
       <button class="qc" type="button" data-q="분쇄기 가는 중">♻️ 분쇄기 가는 중</button>
+      <button class="qc" type="button" data-q="폭약 쓸게!">💣 폭약 쓸게!</button>
+      <button class="qc" type="button" data-q="탈출구 가자!">🚪 탈출구 가자!</button>
+      <button class="qc" type="button" data-q="ㅋㅋㅋ">😂 ㅋㅋㅋ</button>
     </div>
     <div class="ciRow">
       <input id="chatInput" maxlength="90" placeholder="팀에게 한마디…" autocomplete="off" spellcheck="false">
@@ -609,12 +655,21 @@ body.force-land .lobbyWrap{max-height:100%}
   <button class="bigBtn amber" id="btnShop">⚙️ 업그레이드 상점 <span style="opacity:.65;font-size:11px">(B)</span></button>
   <button class="bigBtn" id="btnHelp">📖 조작법 / 게임 방법</button>
   <button class="bigBtn" id="btnLandToggle">🔄 가로 화면 강제: 켜짐</button>
-  <button class="bigBtn hide" id="btnNewWorldMenu">🔄 새 감옥 시작 (모두 함께)</button>
-  <button class="bigBtn danger" id="btnReset">🗑 내 세이브 초기화</button>
-  <div id="resetConfirm" class="hide" style="margin-top:8px">
-    <div class="sub" style="margin:8px 0">저장된 코인·업그레이드·진행이 모두 사라집니다. 정말 초기화할까요?</div>
-    <button class="bigBtn danger" id="btnResetYes">예, 전부 초기화</button>
+  <div class="hr"></div>
+  <button class="bigBtn amber" id="btnWorldReset">🔄 감옥 벽·열쇠 초기화 (새 판)</button>
+  <div id="worldResetConfirm" class="confirmBox jade hide">
+    <div class="csub">이 감옥의 벽·열쇠·탈출 상태가 처음으로 돌아갑니다. 함께 접속한 사람도 모두 입구로 이동합니다. (내 코인·업그레이드는 그대로)</div>
+    <button class="bigBtn danger" id="btnWorldResetYes">🔄 예, 새 판 시작</button>
+    <button class="bigBtn ghost" id="btnWorldResetNo">취소</button>
   </div>
+  <button class="bigBtn danger" id="btnReset">🗑️ 내 코인·업그레이드 초기화</button>
+  <div id="resetConfirm" class="confirmBox hide">
+    <div class="csub">저장된 코인·업그레이드·진행이 모두 사라집니다. 정말 초기화할까요?</div>
+    <button class="bigBtn danger" id="btnResetYes">🗑️ 예, 내 세이브 초기화</button>
+    <button class="bigBtn ghost" id="btnResetNo">취소</button>
+  </div>
+  <div class="hr"></div>
+  <button class="bigBtn ghost" id="btnLeaveGame">🚪 게임 나가기 (로비로)</button>
   <button class="bigBtn ghost" id="btnCloseMenu">계속하기</button>
 </div></div>
 
@@ -2567,8 +2622,8 @@ function renderMenu(){
   var wl=$('menuWorldLine');
   if(wl) wl.textContent='공용 감옥 '+(net.gen||worldInfo.gen||1)+'호 · 접속 '+
     (worldInfo.onlineCount||(1+others.length))+'/'+(net.max||5)+'명 · 🔑 '+gotKeys.size+'/3';
-  var nwm=$('btnNewWorldMenu');
-  if(nwm) nwm.classList.toggle('hide',!worldInfo.escaped);
+  var wb=$('btnWorldReset');
+  if(wb) wb.textContent=worldInfo.escaped?'🔄 감옥 벽·열쇠 초기화 (새 판) · 지금 탈출 완료 상태':'🔄 감옥 벽·열쇠 초기화 (새 판)';
 }
 
 /* ===================== input ===================== */
@@ -2783,6 +2838,7 @@ function bindInput(){
     e.preventDefault();
     renderMenu();
     $('resetConfirm').classList.add('hide');
+    $('worldResetConfirm').classList.add('hide');
     openOverlay('ovlMenu');
     ensureAudio();
   });
@@ -2792,14 +2848,31 @@ function bindInput(){
   $('btnHelp').addEventListener('pointerdown',function(){ openOverlay('ovlHelp'); });
   $('btnLandToggle').addEventListener('pointerdown',function(e){ e.preventDefault(); toggleLandPref(); });
   $('btnCloseHelp').addEventListener('pointerdown',function(){ closeOverlay('ovlHelp'); });
-  $('btnReset').addEventListener('pointerdown',function(){ $('resetConfirm').classList.toggle('hide'); });
+  /* 내 세이브(코인·업그레이드) 초기화 */
+  $('btnReset').addEventListener('pointerdown',function(){
+    $('worldResetConfirm').classList.add('hide');
+    $('resetConfirm').classList.toggle('hide');
+  });
   $('btnResetYes').addEventListener('pointerdown',function(){ resetAll(); });
+  $('btnResetNo').addEventListener('pointerdown',function(){ $('resetConfirm').classList.add('hide'); });
+  /* 공용 감옥(벽·열쇠) 초기화 */
+  $('btnWorldReset').addEventListener('pointerdown',function(){
+    $('resetConfirm').classList.add('hide');
+    $('worldResetConfirm').classList.toggle('hide');
+  });
+  $('btnWorldResetYes').addEventListener('pointerdown',function(){ newWorld(); });
+  $('btnWorldResetNo').addEventListener('pointerdown',function(){ $('worldResetConfirm').classList.add('hide'); });
+  /* 로비로 나가기 */
+  $('btnLeaveGame').addEventListener('pointerdown',function(){
+    $('resetConfirm').classList.add('hide');
+    $('worldResetConfirm').classList.add('hide');
+    leaveGame();
+  });
   $('btnCloseNote').addEventListener('pointerdown',function(){
     items.note=true; worldDirty=true; save(); closeOverlay('ovlNote');
     toast('📜 쪽지를 읽었다. 동쪽 벽 너머를 살펴보자','jade');
   });
   $('btnClearAgain').addEventListener('pointerdown',function(){ newWorld(); });
-  $('btnNewWorldMenu').addEventListener('pointerdown',function(){ newWorld(); });
   $('btnClearStay').addEventListener('pointerdown',function(){ closeOverlay('ovlClear'); });
   $('shopList').addEventListener('click',function(e){
     var t=e.target;
@@ -2852,6 +2925,7 @@ function bindInput(){
    - 회전 상태에서는 터치 좌표를 로컬(콘텐츠) 좌표로 바꿔서 조이스틱·시점·버튼 드래그가 화면과 똑같이 움직이게 한다. */
 var landPref=ld('landPref','1')!=='0';   /* 메뉴에서 끌 수 있음 · 기본 ON */
 var forceLandOn=false;
+var chatLandHold=false;   /* 채팅 입력 중에는 90도 회전을 잠시 풀어 세로로 타이핑 */
 var BTN_LOOK_X=0.0046, BTN_LOOK_Y=0.0042;   /* 청소기/펀치 버튼 드래그 시점 감도 */
 
 function isPhoneLike(){
@@ -2870,6 +2944,7 @@ function toLocal(cx,cy){
   return {x:cy,y:window.innerWidth-cx};
 }
 function wantForceLand(){
+  if(chatLandHold) return false;   /* 채팅 입력 중 = 정방향 */
   if(!landPref) return false;
   if(pcMode||lobbyMode) return false;
   if(!isPhoneLike()) return false;
@@ -2948,6 +3023,19 @@ function onResize(){
   fxCanvas.width=Math.round(vs.w*dpr); fxCanvas.height=Math.round(vs.h*dpr);
   fxDpr=dpr;
   resetJoy();
+}
+/* 채팅 타이핑: 세로 화면을 90도 돌린(force-land) 상태면 잠시 정방향으로 풀어준다 */
+function landPauseForChat(){
+  if(!forceLandOn||chatLandHold) return;
+  chatLandHold=true;
+  applyForceLand();
+  onResize();
+  updateLandBtn();
+}
+function landResumeAfterChat(){
+  if(!chatLandHold) return;
+  chatLandHold=false;
+  refreshView();
 }
 
 
@@ -3305,16 +3393,65 @@ function enterWorld(){
   });
 }
 function newWorld(){
+  var yc=$('btnWorldResetYes');
+  if(yc) yc.disabled=true;
   apiPost('/api/world/reset',{name:nickName}).then(function(d){
-    if(!d||!d.ok){ toast('새 감옥을 시작할 수 없습니다','gold'); return; }
+    if(yc) yc.disabled=false;
+    if(!d||!d.ok){
+      toast('새 감옥을 시작할 수 없습니다 · 잠시 후 다시 시도해 주세요','gold');
+      lbError('새 감옥을 시작할 수 없습니다 · 잠시 후 다시 시도해 주세요');
+      return;
+    }
+    var wc=$('worldResetConfirm'); if(wc) wc.classList.add('hide');
     closeOverlay('ovlClear'); closeOverlay('ovlMenu');
     stats.cleared=false;
     applyRoom(d.room,{skipEscape:true});
-    var nwm=$('btnNewWorldMenu'); if(nwm) nwm.classList.add('hide');
     var nb=$('btnNewWorld'); if(nb) nb.classList.add('hide');
     worldInfo.escaped=false;
     toast('🔄 새 감옥 '+(d.gen||'')+'호 시작!','jade');
   });
+}
+/* ===================== 로비로 나가기 ===================== */
+/* 전체화면·가로 방향 잠금을 풀고, 로비 화면으로 돌아간다 (닉네임·죄수복 색 재선택 가능) */
+function exitLandscape(){
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+  try{
+    var so=window.screen&&window.screen.orientation;
+    if(so&&so.unlock){ var p=so.unlock(); if(p&&p.catch) p.catch(function(){}); }
+  }catch(e){}
+}
+function leaveGame(){
+  var wasIn=!!(net.entered&&net.pid);
+  save();
+  if(pcMode) exitLock();
+  toggleChat(false);
+  /* 동기화 타이머·대기 큐 정지 */
+  net.entered=false; net.busy=false; net.syncT=0; net.lobbyT=0;
+  net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[];
+  if(wasIn){
+    apiPost('/api/leave',{name:nickName,pid:net.pid}).then(function(d){
+      if(!d||!d.ok) lbError('퇴장 알림을 보내지 못했습니다 · 잠시 후 자동으로 정리됩니다');
+    });
+  }
+  net.pid=''; net.ver=0; net.gen=0;
+  others=[];
+  vacOn=false;
+  var bv=$('btnVac'); if(bv) bv.classList.remove('on');
+  var bp=$('btnPunch'); if(bp) bp.classList.remove('on');
+  /* 게임 오버레이 정리 후 로비 표시 */
+  closeOverlay('ovlClear'); closeOverlay('ovlMenu'); closeOverlay('ovlShop'); closeOverlay('ovlHelp'); closeOverlay('ovlNote');
+  var rc=$('resetConfirm'); if(rc) rc.classList.add('hide');
+  var wc=$('worldResetConfirm'); if(wc) wc.classList.add('hide');
+  lobbyMode=true;
+  document.body.classList.add('lobby');
+  paused=true;
+  var ov=$('ovlLobby'); if(ov) ov.classList.remove('hide');
+  exitLandscape();
+  applyForceLand(); onResize(); updateLandBtn();
+  renderTeamDots();
+  updateEnterLabel();
+  renderRegistered();
+  lbError('🚪 로비로 나왔습니다 · 닉네임·죄수복 색을 바꿔 다시 입장할 수 있어요');
 }
 /* ---- 팀 채팅 ---- */
 function absorbChat(list){
@@ -3362,11 +3499,13 @@ function toggleChat(force){
   if(open){
     p.classList.remove('hide');
     var inp=$('chatInput');
+    /* 키보드가 올라올 때 세로로 풀리는 건 focus 이벤트에서 처리한다 */
     if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} },30);
     if(pcMode) exitLock();
   } else {
     p.classList.add('hide');
     var i2=$('chatInput'); if(i2) i2.blur();
+    landResumeAfterChat();
   }
 }
 function beginGame(){
@@ -3378,6 +3517,7 @@ function beginGame(){
   lastT=0;
   net.syncT=0;
   applyForceLand(); onResize(); updateLandBtn();
+  renderTeamChips();
   toast('공용 감옥 '+(net.gen||worldInfo.gen||1)+'호 · 팀 탈옥 시작!','jade');
   if(forceLandOn) setTimeout(function(){ toast('📱 폰을 가로로 돌리면 더 넓게 플레이할 수 있어요','jade'); },1400);
   ensureAudio(); resumeAudio();
@@ -3457,7 +3597,7 @@ function applyRoom(room,opts){
   others=next;
   renderTeamDots();
   if(room.escaped&&!stats.cleared&&!lobbyMode&&!opts.skipEscape) teamEscape();
-  if(room.escaped){ var nwm=$('btnNewWorldMenu'); if(nwm) nwm.classList.remove('hide'); }
+  if(room.escaped){ var nwm=$('btnNewWorld'); if(nwm) nwm.classList.remove('hide'); }
 }
 
 function netTick(dt){
@@ -3547,35 +3687,69 @@ function bindChat(){
     toggleChat(false);
   });
   var inp=$('chatInput');
-  if(inp) inp.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){
-      e.preventDefault();
-      chatSend(inp.value);
-      inp.value='';
-      inp.blur();
-      toggleChat(false);
-    } else if(e.key==='Escape'){
-      e.preventDefault(); inp.blur(); toggleChat(false);
-    }
-  });
+  if(inp){
+    /* force-land(90도 회전) 중이면 키보드를 띄우는 동안만 정방향으로 */
+    inp.addEventListener('focus',function(){ landPauseForChat(); });
+    inp.addEventListener('blur',function(){ landResumeAfterChat(); });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        chatSend(inp.value);
+        inp.value='';
+        inp.blur();
+        toggleChat(false);
+      } else if(e.key==='Escape'){
+        e.preventDefault(); inp.blur(); toggleChat(false);
+      }
+    });
+  }
 }
 function renderTeamDots(){
   if(net.mode!=='room') return;
   var box=$('teamDots');
   if(!box) return;
   var sig=others.length+':'+gotKeys.size;
+  if(box.getAttribute('data-sig')!==sig){
+    box.setAttribute('data-sig',sig);
+    box.innerHTML='';
+    var me=document.createElement('i');
+    me.style.background=CH_HEX[selColor];
+    me.title=nickName;
+    box.appendChild(me);
+    for(var i=0;i<others.length;i++){
+      var d=document.createElement('i');
+      d.style.background=CH_HEX[others[i].color]||'#888';
+      d.title=others[i].name;
+      box.appendChild(d);
+    }
+  }
+  renderTeamChips();
+}
+/* 접속 중인 죄수 목록: 색 점 + 닉네임 (나 포함) */
+function renderTeamChips(){
+  var box=$('teamChips');
+  if(!box) return;
+  var sig=(nickName||'')+'|'+selColor+'|'+lobbyMode+'|'+others.length+'|';
+  var i;
+  for(i=0;i<others.length;i++) sig+=(others[i].name||'')+','+(others[i].color||0)+';';
   if(box.getAttribute('data-sig')===sig) return;
   box.setAttribute('data-sig',sig);
   box.innerHTML='';
-  var me=document.createElement('i');
-  me.style.background=CH_HEX[selColor];
-  me.title=nickName;
-  box.appendChild(me);
-  for(var i=0;i<others.length;i++){
-    var d=document.createElement('i');
-    d.style.background=CH_HEX[others[i].color]||'#888';
-    d.title=others[i].name;
-    box.appendChild(d);
+  if(lobbyMode||!net.entered){ return; }
+  var mkChip=function(name,color,isMe){
+    var c=document.createElement('span');
+    c.className='chip'+(isMe?' me':'');
+    var dot=document.createElement('i');
+    dot.style.background=CH_HEX[color]||'#9aa5b2';
+    c.appendChild(dot);
+    var sp=document.createElement('span');
+    sp.textContent=name+(isMe?' (나)':'');
+    c.appendChild(sp);
+    return c;
+  };
+  box.appendChild(mkChip(nickName||'나',selColor,true));
+  for(i=0;i<others.length;i++){
+    box.appendChild(mkChip(others[i].name||'죄수',others[i].color||0,false));
   }
 }
 function showClear(team){
