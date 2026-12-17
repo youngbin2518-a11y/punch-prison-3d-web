@@ -516,6 +516,49 @@ body.force-land .card{max-height:100%}
 body.force-land #chatPanel{width:min(560px,60%);max-height:calc(100% - 150px);overflow-y:auto}
 body.force-land .lbBottom{max-height:88%}
 body.force-land .lobbyWrap{max-height:100%}
+
+/* ===== HP 8칸 · 피격 플래시 · 접속자 목록 (PvP) ===== */
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .1s linear;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,40,30,0) 42%,rgba(255,24,16,.62) 100%)}
+#hpBar{display:flex;align-items:center;gap:2px;margin-top:1px;height:16px}
+#hpBar .h{font-size:13px;line-height:1;color:#ff4152;text-shadow:0 0 5px rgba(255,60,70,.65);transition:color .15s,opacity .15s}
+#hpBar .h.off{color:#3a2a2e;text-shadow:none;opacity:.6}
+#hpBar.low .h:not(.off){animation:hpPulse .55s infinite alternate}
+@keyframes hpPulse{from{transform:scale(.9)}to{transform:scale(1.14)}}
+#mission .onlineBtn{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:1px 7px;margin-left:1px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+  color:#dbe7f2;font-family:var(--font-kr);font-size:10.5px;font-weight:700;line-height:1.4}
+#mission .onlineBtn b{color:#8fffe6;font-family:var(--font-num)}
+#mission .onlineBtn:active{transform:scale(.95)}
+#playersPanel{position:absolute;top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);
+  width:min(322px,88vw);max-height:58vh;overflow-y:auto;pointer-events:auto;z-index:8;
+  padding:9px 10px 10px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(24,28,35,.97),rgba(8,10,14,.97));
+  border:1px solid rgba(255,255,255,.13);box-shadow:0 16px 44px rgba(0,0,0,.7)}
+#playersPanel.hide{display:none}
+.ppHead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#eaf1f8;margin-bottom:7px}
+.ppHead b{font-family:var(--font-num);font-size:11px;color:#8fffe6;margin-left:auto}
+#ppClose{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#cfd8e3;font-size:12px;line-height:1}
+.ppRow{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:10px;margin-top:5px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ppRow.me{border-color:rgba(255,180,60,.45);background:rgba(30,22,6,.5)}
+.ppRow>i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.ppMain{flex:1 1 auto;min-width:0}
+.ppName{font-size:12px;font-weight:800;color:#f0f5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppSub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:10px;color:#9fb0c0;font-family:var(--font-num);white-space:nowrap}
+.ppSub .ppHp{color:#ff7c86}
+.ppSub .ppCoin{color:#ffd98a}
+.ppStatus{flex:0 0 auto;font-size:9.5px;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  color:#cfd8e4;background:rgba(0,0,0,.28);font-family:var(--font-kr);white-space:nowrap}
+.ppStatus.cleared{color:#ffe0a6;border-color:rgba(255,180,60,.4)}
+.ppStatus.combat{color:#ffb3ac;border-color:rgba(255,90,80,.45)}
+body.landscape-ui #hpBar{height:13px;gap:1px}
+body.landscape-ui #hpBar .h{font-size:11px}
+body.landscape-ui #playersPanel{top:calc(env(safe-area-inset-top) + 52px);max-height:66vh;width:min(300px,74vw)}
+body.landscape-ui #playersPanel .ppRow{padding:4px 6px;margin-top:4px}
+body.landscape-ui #playersPanel .ppName{font-size:11px}
+body.landscape-ui #playersPanel .ppSub{font-size:9px}
 </style>
 </head>
 <body>
@@ -525,6 +568,7 @@ body.force-land .lobbyWrap{max-height:100%}
 <div id="rage"></div>
 
 <div id="hud">
+  <div id="hurt"></div>
   <div id="topLeft">
     <div id="cash"><span class="cur">$</span><b id="coinVal">0</b></div>
     <div id="objBanner"><i></i><span id="objText">동쪽 흙벽을 부숴 감방을 나가자</span></div>
@@ -532,6 +576,7 @@ body.force-land .lobbyWrap{max-height:100%}
       <div class="gauge"><span class="glabel">😤 분노</span><div class="gtrack"><i id="rageFill"></i></div></div>
       <div class="gauge"><span class="glabel">🛢 탱크</span><div class="gtrack"><i id="tankFill" class="tank"></i></div><span class="gval" id="tankTxt">0/30</span></div>
     </div>
+    <div id="hpBar" aria-label="내 체력 8칸"></div>
   </div>
 
   <div id="topRight">
@@ -551,8 +596,12 @@ body.force-land .lobbyWrap{max-height:100%}
   <div id="cross"><span></span></div>
   <div id="tgt" class="hide"><div id="tgtName">흙벽</div><div class="tb"><i id="tgtFill"></i></div></div>
 
-  <div id="mission"><span class="mk">🔑</span><b id="keyNum">0</b><span style="opacity:.55">/3</span><span class="msep"></span><div id="teamDots"></div></div>
+  <div id="mission"><span class="mk">🔑</span><b id="keyNum">0</b><span style="opacity:.55">/3</span><span class="msep"></span><div id="teamDots"></div><span class="msep"></span><button class="onlineBtn" id="onlineBtn" type="button" title="접속자 목록">👥 <b id="onlineN">1</b></button></div>
   <div id="teamChips"></div>
+  <div id="playersPanel" class="hide">
+    <div class="ppHead"><span>👥 접속 중인 죄수</span><b id="ppCount">0/5</b><button id="ppClose" type="button" aria-label="접속자 목록 닫기">✕</button></div>
+    <div id="ppList"></div>
+  </div>
 
   <div id="ctxRow">
     <button class="ctx hide" id="btnNote">📜 쪽지 읽기</button>
@@ -663,16 +712,16 @@ body.force-land .lobbyWrap{max-height:100%}
   <button class="bigBtn" id="btnHelp">📖 조작법 / 게임 방법</button>
   <button class="bigBtn" id="btnLandToggle">🔄 가로 화면 강제: 켜짐</button>
   <div class="hr"></div>
-  <button class="bigBtn amber" id="btnWorldReset">🔄 감옥 벽·열쇠 초기화 (새 판)</button>
+  <button class="bigBtn amber" id="btnWorldReset">🔄 감옥 맵 초기화 (벽·열쇠)</button>
   <div id="worldResetConfirm" class="confirmBox jade hide">
-    <div class="csub">이 감옥의 벽·열쇠·탈출 상태가 처음으로 돌아갑니다. 함께 접속한 사람도 모두 입구로 이동합니다. (내 코인·업그레이드는 그대로)</div>
-    <button class="bigBtn danger" id="btnWorldResetYes">🔄 예, 새 판 시작</button>
+    <div class="csub">이 감옥의 벽·열쇠·탈출 상태·떨어진 아이템이 처음으로 돌아갑니다. 함께 접속한 사람도 모두 입구로 이동합니다. (내 코인·업그레이드·탱크는 그대로)</div>
+    <button class="bigBtn danger" id="btnWorldResetYes">🔄 예, 감옥 맵 초기화</button>
     <button class="bigBtn ghost" id="btnWorldResetNo">취소</button>
   </div>
-  <button class="bigBtn danger" id="btnReset">🗑️ 내 코인·업그레이드 초기화</button>
+  <button class="bigBtn danger" id="btnReset">🧨 전체 완전 초기화 (맵+내 세이브)</button>
   <div id="resetConfirm" class="confirmBox hide">
-    <div class="csub">저장된 코인·업그레이드·진행이 모두 사라집니다. 정말 초기화할까요?</div>
-    <button class="bigBtn danger" id="btnResetYes">🗑️ 예, 내 세이브 초기화</button>
+    <div class="csub">감옥 맵(벽·열쇠)과 내 코인·업그레이드·탱크·아이템이 전부 처음 상태로 돌아갑니다. 함께 접속한 사람도 입구로 이동합니다. 되돌릴 수 없습니다.</div>
+    <button class="bigBtn danger" id="btnResetYes">🧨 예, 전체 완전 초기화</button>
     <button class="bigBtn ghost" id="btnResetNo">취소</button>
   </div>
   <div class="hr"></div>
@@ -1310,6 +1359,11 @@ var vacOn=false, vacRise=0, autoCd=0;
 var gameT=0, paused=false, hintGone=false;
 var flash={a:0,col:'#fff',dur:1};
 var hitStop=0, recoil=0, rageBeat=0;
+/* ---- PvP: 체력 8칸 · 피격/넉백 · 드롭 · 접속자 목록 ---- */
+var HP_MAX=8, hp=HP_MAX, hurtT=0, knockVX=0, knockVZ=0;
+var pvpCdMap={}, myHitSeq=-1, myDeathSeq=-1, myKnockSeq=-1;
+var worldDrops=[], dropAskAt={}, dropSig='', dropMeshDirty=false, dropSeqSeen=0;
+var onlineOpen=false, knownNames=null;
 
 function wkey(i,j){return i+','+j;}
 function wallAt(i,j){return walls.get(wkey(i,j));}
@@ -1363,6 +1417,7 @@ function ld(k,d){try{var v=localStorage.getItem(PFX+k);return v===null?d:v;}catc
 function svJ(k,o){sv(k,JSON.stringify(o));}
 function ldJ(k,d){try{var s=ld(k,null);return s?JSON.parse(s):d;}catch(e){return d;}}
 function save(){
+  if(net&&net.resetLock) return;   /* 전체 초기화 중에는 옛 상태를 되살리지 않는다 */
   sv('coins',coins);
   svJ('upg',upg); svJ('tank',tank); svJ('items',items);
   svJ('destroyed',Array.from(destroyed));
@@ -1375,18 +1430,44 @@ function load(){
   var u=ldJ('upg',null); if(u){for(var k in upg){if(typeof u[k]==='number') upg[k]=u[k];}}
   var t=ldJ('tank',null); if(t){tank.c=t.c||0;tank.s=t.s||0;tank.g=t.g||0;tank.m=t.m||0;}
   var it=ldJ('items',null); if(it){for(var k2 in items){if(it[k2]!==undefined) items[k2]=it[k2];}}
-  var d=ldJ('destroyed',[]); destroyed=new Set(d||[]);
-  var kk=ldJ('keys',[]); gotKeys=new Set(kk||[]);
+  /* 멀티(공용 감옥)에서는 벽·열쇠 상태를 서버 gen/room이 정한다.
+     localStorage의 옛 destroyed/keys가 새 감옥·초기화 상태를 덮지 않게 불러오지 않는다. */
+  if(!MULTI){
+    var d=ldJ('destroyed',[]); destroyed=new Set(d||[]);
+    var kk=ldJ('keys',[]); gotKeys=new Set(kk||[]);
+  } else {
+    destroyed=new Set(); gotKeys=new Set();
+  }
   var st=ldJ('stats',null); if(st){stats.broken=st.broken||0;stats.earned=st.earned||0;stats.comboMax=st.comboMax||0;stats.best=st.best||0;stats.cleared=!!st.cleared;}
   var p=ldJ('pos',null);
   if(p&&typeof p.x==='number'){px=p.x;pz=p.z;yaw=p.yaw||0;pitch=p.pitch||0;}
   if(blocked(px,pz)){px=10.5;pz=10.5;}
 }
+/* 전체 완전 초기화: 감옥 맵(벽·열쇠·드롭) + 내 세이브(코인·업그레이드·탱크·아이템)를
+   서버에서 모둠으로 되돌리고 로비로 새로 시작한다. (진행 중인 sync가 옛 세이브를 되살리지 않도록 잠금) */
 function resetAll(){
-  var drop=['coins','upg','tank','items','destroyed','keys','pos','stats'];
+  net.resetLock=true;
+  net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[]; net.pendingPvp=[]; net.pendingDropPick=[];
+  var drop=['coins','upg','tank','items','destroyed','keys','pos','stats','resetDone'];
   try{ for(var i=0;i<drop.length;i++) localStorage.removeItem(PFX+drop[i]); }catch(e){}
-  apiPost('/api/player/reset',{name:nickName,color:selColor}).then(function(){ location.reload(); });
-  setTimeout(function(){ location.reload(); },2600);
+  /* 순서 중요: 먼저 세계대(gen+1)를 올려 늦은 sync를 무시하게 하고, 그 다음 내 세이브를 비운다 */
+  apiPost('/api/world/reset',{name:nickName}).then(function(d1){
+    if(!d1||!d1.ok){
+      net.resetLock=false;
+      toast('전체 초기화 실패 · 잠시 후 다시 시도해 주세요','gold');
+      return;
+    }
+    return apiPost('/api/player/reset',{name:nickName,color:selColor}).then(function(d2){
+      if(!d2||!d2.ok){
+        net.resetLock=false;
+        toast('내 세이브 초기화 실패 · 잠시 후 다시 시도해 주세요','gold');
+        return;
+      }
+      try{ localStorage.setItem(PFX+'resetDone','1'); }catch(e){}
+      location.reload();
+      setTimeout(function(){ location.reload(); },1200);
+    });
+  });
 }
 
 /* ===================== collision ===================== */
@@ -1646,6 +1727,7 @@ function buildShardMesh(){
   flushDynamic('shard',mb);
   shardDirty=false;
 }
+var dropArr=new Float32Array(9000*13);
 function flushDynamic(name,mb){
   var b=meshBuf[name];
   if(!b){b={buf:gl.createBuffer(),count:0};meshBuf[name]=b;}
@@ -1786,6 +1868,9 @@ var SFX={
     noiseBurst(0.09,0.18,2400,1.4,0.005);
   },
   whiff:function(){ noiseBurst(0.13,0.12,1700,0.6,0); },
+  pvp:function(){ noiseBurst(0.11,0.28,1500,1.3,0); tone(130,0.12,'triangle',0.2,66,0); },
+  hurt:function(){ noiseBurst(0.16,0.34,520,0.9,0); tone(92,0.22,'sawtooth',0.2,48,0); noiseBurst(0.08,0.16,2200,1.4,0.02); },
+  death:function(){ tone(420,0.35,'sawtooth',0.16,60,0); tone(196,0.5,'triangle',0.2,42,0.08); noiseBurst(0.5,0.35,300,0.7,0.02); },
   clang:function(){ tone(880,0.18,'square',0.10,420,0); noiseBurst(0.12,0.10,3200,2,0); },
   breakWall:function(type){
     var f=(type===3||type===5)?300:(type===2?620:520);
@@ -1876,6 +1961,59 @@ function raycastWall(dist){
   }
   return null;
 }
+/* ===================== PvP: 체력 8칸 · 서로 때리기 · 사망 드롭 ===================== */
+function myHp(){ return clamp(hp|0,0,HP_MAX); }
+function hurtFlash(a){ hurtT=Math.max(hurtT,a||0.6); }
+function hitFloater(x,y,z,text,col,size){
+  floaters.push({x:x,y:y,z:z,text:text,life:0,max:0.85,size:size||18,col:col||'#fff2d8'});
+}
+/* 정면 사거리·각도 안의 다른 플레이어를 찾는다 (벽이 그보다 앞이면 막힘) */
+function findPvpTarget(range,minDot){
+  var fx=Math.sin(yaw), fz=-Math.cos(yaw);
+  var best=null, bestD=1e9;
+  for(var i=0;i<others.length;i++){
+    var o=others[i];
+    if((o.hp|0)<=0) continue;
+    var dx=o.x-px, dz=o.z-pz, d2=dx*dx+dz*dz;
+    if(d2>range*range) continue;
+    var d=Math.sqrt(d2);
+    var dot = d>0.001 ? (dx*fx+dz*fz)/d : 1;
+    if(dot<minDot) continue;
+    if(d<bestD){ bestD=d; best=o; }
+  }
+  if(!best) return null;
+  var w=raycastWall(Math.min(range+1.2,5.2));
+  if(w && w.d < bestD-0.35) return null;
+  return best;
+}
+function pvpReady(o){
+  if(!o||!o.id) return false;
+  var t=pvpCdMap[o.id]||0;
+  return (performance.now()-t)>=450;   /* 피격 쿨타임 0.45초 */
+}
+function pvpStrike(o,isPower){
+  if(!o||!pvpReady(o)) return false;
+  pvpCdMap[o.id]=performance.now();
+  var dmg=(isPower||rageOn())?2:1;     /* 기본 펀치 1칸 · 분노/강타 2칸 */
+  net.pendingPvp.push({to:o.id, dmg:dmg, power:isPower?1:0});
+  o.hurtT=0.5;
+  SFX.hit(!!isPower); SFX.pvp();
+  shake=Math.min(1.8,shake+(isPower?1.4:0.55));
+  hitRing=0.3; hitStop=isPower?0.07:0.03; recoil=isPower?0.06:0.025;
+  addRage(isPower?22:7);
+  combo++; comboT=1.7; if(combo>stats.comboMax) stats.comboMax=combo;
+  hitFloater(o.x,1.45,o.z,'-'+dmg+'❤',isPower?'#ffd166':'#ff8b8b',isPower?24:18);
+  var sp=[0,0,0];
+  var W=fxCanvas.width/fxDpr, H=fxCanvas.height/fxDpr;
+  if(projPoint(vpMat,o.x,1.25,o.z,W,H,sp)){
+    var n=isPower?16:7;
+    for(var i=0;i<n;i++){
+      puffs.push({x:sp[0],y:sp[1],vx:rnd(-170,170),vy:rnd(-170,40),r0:rnd(2,6),r1:rnd(10,26),
+        life:rnd(0.25,0.55),t:0,col:'rgba(255,96,96,'+rnd(0.3,0.6).toFixed(2)+')'});
+    }
+  }
+  return true;
+}
 function punch(){
   if(paused) return;
   if(punchCd>0) return;
@@ -1883,6 +2021,8 @@ function punch(){
   hideHint();
   punchCd=punchGap()*(rageOn()?0.62:1);
   swing={t:0,dur:0.24,side:swing.side*-1,power:0};
+  var pt=findPvpTarget(3.1,0.5);
+  if(pt && pvpStrike(pt,false)) return;
   var tgt=raycastWall(4.4);
   if(!tgt){ SFX.whiff(); return; }
   hitWall(tgt,false);
@@ -1890,6 +2030,16 @@ function punch(){
 function powerPunch(){
   if(paused) return;
   if(powerCd>0){ toast('⚡ 강타 쿨타임 '+powerCd.toFixed(1)+'초'); return; }
+  var pt=findPvpTarget(4.2,0.5);
+  if(pt && pvpReady(pt)){
+    ensureAudio(); resumeAudio();
+    powerCd=15;
+    swing={t:0,dur:0.44,side:0,power:1};
+    shake=1.4;
+    pvpStrike(pt,true);
+    SFX.boom();
+    return;
+  }
   var tgt=raycastWall(5.0);
   if(!tgt){ SFX.whiff(); toast('벽을 조준하세요'); return; }
   if(tgt.w.type===4&&!keysReady()){ SFX.clang(); toast('🔑 열쇠가 필요하다'); return; }
@@ -2058,6 +2208,7 @@ function update(dt){
   if(hitRing>0) hitRing-=dt;
   if(shake>0) shake=Math.max(0,shake-dt*3.6);
   if(flash.a>0) flash.a=Math.max(0,flash.a-dt/flash.dur);
+  if(hurtT>0) hurtT=Math.max(0,hurtT-dt);
   if(comboT>0){ comboT-=dt; if(comboT<=0) combo=0; }
   if(rageT>0){
     rageT-=dt;
@@ -2081,6 +2232,16 @@ function update(dt){
   var nx=px+velX*dt, nz=pz+velZ*dt;
   if(!blocked(nx,pz)) px=nx; else velX*=0.15;
   if(!blocked(px,nz)) pz=nz; else velZ*=0.15;
+  /* PvP 피격 넉백: 잠깐 밀려나며 감쇠 (벽 충돌은 blocked 로 검사) */
+  if(knockVX!==0||knockVZ!==0){
+    var kx=px+knockVX*dt, kz=pz+knockVZ*dt;
+    if(!blocked(kx,pz)) px=kx; else knockVX*=-0.15;
+    if(!blocked(px,kz)) pz=kz; else knockVZ*=-0.15;
+    var kdec=Math.pow(0.0018,dt);
+    knockVX*=kdec; knockVZ*=kdec;
+    if(Math.abs(knockVX)<0.05) knockVX=0;
+    if(Math.abs(knockVZ)<0.05) knockVZ=0;
+  }
   walkAmt=lerp(walkAmt,ln,acc);
   walkPhase+=dt*8.6*walkAmt;
   camBob=Math.sin(walkPhase)*0.042*walkAmt;
@@ -2101,6 +2262,7 @@ function update(dt){
   vacRise=clamp(vacRise+(vacOn?dt*6:-dt*8),0,1);
   updateVacuum(dt);
   updateShards(dt);
+  updateDrops(dt);
 
   if(!items.stash&&distTo(PX.stash)<1.75){
     items.stash=true; addCoins(150,true);
@@ -2127,6 +2289,7 @@ function update(dt){
     op.yaw+=dya*kk;
     op.t+=dt;
     if(op.punchT>0) op.punchT=Math.max(0,op.punchT-dt);
+    if(op.hurtT>0) op.hurtT=Math.max(0,op.hurtT-dt);
   }
 
   if(upg.auto>=1){
@@ -2138,6 +2301,46 @@ function update(dt){
   for(var dj=-3;dj<=3;dj++)for(var di=-3;di<=3;di++){
     if(di*di+dj*dj<=11) seen.add((ci+di)+','+(cj+dj));
   }
+}
+
+/* 떨어진 코인·광석 드롭: 가까이 가거나 청소기로 빨아당기면 줍기 요청 (서버가 실제 지급) */
+function updateDrops(dt){
+  if(!worldDrops.length) return;
+  for(var di=0;di<worldDrops.length;di++){
+    var dd=worldDrops[di];
+    var ddx=px-dd.x, ddz=pz-dd.z, dist=Math.sqrt(ddx*ddx+ddz*ddz);
+    var want = dist<1.15 || (vacOn && dist<suckR()*0.78);
+    if(!want) continue;
+    var asked=dropAskAt[dd.id]||0;
+    if(performance.now()-asked>900){
+      dropAskAt[dd.id]=performance.now();
+      if(net.mode==='room' && net.entered && net.pendingDropPick.length<6) net.pendingDropPick.push(dd.id);
+    }
+  }
+}
+function buildDropMesh(){
+  var mb={d:dropArr,n:0,fix:true};
+  for(var i=0;i<worldDrops.length;i++){
+    var d=worldDrops[i], x=d.x, z=d.z;
+    if(d.coins>0){
+      mbBox(mb,x-0.17,0.02,z-0.11,x+0.17,0.075,z+0.11,[1.0,0.80,0.24],0,0);
+      mbBox(mb,x-0.15,0.075,z-0.09,x+0.15,0.125,z+0.09,[1.0,0.88,0.36],0,0);
+      mbBox(mb,x-0.04,0.125,z-0.04,x+0.04,0.21,z+0.04,[1.0,0.93,0.55],0,0);
+    }
+    var tk=d.tank||{}, tkeys=['c','s','g','m'], placed=0;
+    for(var t=0;t<tkeys.length;t++){
+      var n=Math.min(4,tk[tkeys[t]]|0);
+      for(var q=0;q<n;q++){
+        var a=placed*1.7, rr=0.20+(placed%2)*0.11;
+        var bx=x+Math.cos(a)*rr, bz=z+Math.sin(a)*rr, bh=0.07+(q%2)*0.03;
+        mbBox(mb,bx-0.06,bh-0.06,bz-0.06,bx+0.06,bh+0.06,bz+0.06,TIER[tkeys[t]].col,0,0);
+        placed++;
+        if(placed>=8) break;
+      }
+      if(placed>=8) break;
+    }
+  }
+  flushDynamic('drop',mb);
 }
 
 /* ===================== render ===================== */
@@ -2212,6 +2415,7 @@ function render(){
     drawMesh(d[0],TEX[d[1]],d[2],d[3]);
   }
   drawMesh('shard',null,0,0);
+  drawMesh('drop',null,0,0);
   buildCharacters();
   drawMesh('charS',TEX.stripes,1,0);
   drawMesh('charP',null,0,0);
@@ -2224,6 +2428,8 @@ function drawFX(dt){
   var W=fxCanvas.width/fxDpr, H=fxCanvas.height/fxDpr;
   fxCtx.setTransform(fxDpr,0,0,fxDpr,0,0);
   fxCtx.clearRect(0,0,W,H);
+  var hv=$('hurt');
+  if(hv) hv.style.opacity=(clamp(hurtT/0.7,0,1)*0.95).toFixed(3);
 
   if(flash.a>0.002){
     fxCtx.globalAlpha=clamp(flash.a,0,1);
@@ -2313,6 +2519,18 @@ function drawFX(dt){
       fxCtx.fillRect(nsp[0]-tw/2-5,nsp[1]-7,3,14);
       fxCtx.fillStyle='#eef4fa';
       fxCtx.fillText(op2.name,nsp[0]+2,nsp[1]+1);
+      /* 닉네임 아래 작은 체력 바 (8칸 비율) */
+      var hw2=40, hx2=nsp[0]-hw2/2, hy2=nsp[1]+13;
+      var hpF=clamp((op2.hp|0)/(op2.maxHp||HP_MAX),0,1);
+      fxCtx.fillStyle='rgba(6,9,13,.82)';
+      fxCtx.fillRect(hx2-1,hy2-1,hw2+2,6);
+      if(hpF>0){
+        fxCtx.fillStyle=hpF>0.5?'#ff5564':(hpF>0.25?'#ff9a3c':'#ff3b30');
+        fxCtx.fillRect(hx2,hy2,hw2*hpF,4);
+      }
+      fxCtx.strokeStyle='rgba(255,255,255,.28)';
+      fxCtx.lineWidth=1;
+      fxCtx.strokeRect(hx2-0.5,hy2-0.5,hw2+1,5);
       fxCtx.globalAlpha=1;
     }
   }
@@ -2413,6 +2631,70 @@ function setVis(id,on){
   var el=$(id);
   if(el) el.classList.toggle('hide',!on);
 }
+/* ---- HUD: 내 체력 8칸 하트 + 접속자 목록 팝업 ---- */
+function buildHpBar(){
+  var hb=$('hpBar'); if(!hb) return;
+  hb.innerHTML='';
+  for(var i=0;i<HP_MAX;i++){
+    var s=document.createElement('span');
+    s.className='h'; s.textContent='❤';
+    hb.appendChild(s);
+  }
+}
+function updateHpBar(){
+  var hb=$('hpBar'); if(!hb) return;
+  var h=myHp();
+  if(hb.children.length!==HP_MAX) buildHpBar();
+  for(var i=0;i<HP_MAX;i++){
+    var sp=hb.children[i];
+    if(sp) sp.className='h'+(i<h?'':' off');
+  }
+  hb.classList.toggle('low',h>0&&h<=2);
+}
+function togglePlayersPanel(force){
+  var p=$('playersPanel'); if(!p) return;
+  onlineOpen=(typeof force==='boolean')?force:p.classList.contains('hide');
+  p.classList.toggle('hide',!onlineOpen);
+  if(onlineOpen) renderPlayersPanel(true);
+}
+function renderPlayersPanel(force){
+  var box=$('ppList'); if(!box) return;
+  var list=[{name:(nickName||'나'),color:selColor,hp:myHp(),maxHp:HP_MAX,coins:coins,
+    status:(stats.cleared?'cleared':'jailed'),me:true}];
+  for(var i=0;i<others.length;i++){
+    var o=others[i];
+    list.push({name:o.name||'죄수',color:o.color||0,hp:(o.hp|0),maxHp:o.maxHp||HP_MAX,
+      coins:o.coins||0,status:o.status||'jailed',me:false});
+  }
+  var sig=list.length+'|';
+  for(i=0;i<list.length;i++){
+    sig+=[list[i].name,list[i].color,list[i].hp,list[i].coins,list[i].status,list[i].me].join(',')+';';
+  }
+  if(!force && box.getAttribute('data-sig')===sig) return;
+  box.setAttribute('data-sig',sig);
+  box.innerHTML='';
+  for(i=0;i<list.length;i++){
+    var p=list[i];
+    var row=document.createElement('div'); row.className='ppRow'+(p.me?' me':'');
+    var dot=document.createElement('i'); dot.style.background=CH_HEX[p.color]||'#9aa5b2'; row.appendChild(dot);
+    var main=document.createElement('div'); main.className='ppMain';
+    var nm=document.createElement('div'); nm.className='ppName';
+    nm.textContent=(p.name||'죄수')+(p.me?' (나)':'');
+    main.appendChild(nm);
+    var sub=document.createElement('div'); sub.className='ppSub';
+    var hh=document.createElement('span'); hh.className='ppHp';
+    hh.textContent='❤ '+clamp(p.hp|0,0,HP_MAX)+'/'+(p.maxHp||HP_MAX);
+    var cc=document.createElement('span'); cc.className='ppCoin';
+    cc.textContent='💰 '+fmt(p.coins);
+    sub.appendChild(hh); sub.appendChild(cc); main.appendChild(sub);
+    row.appendChild(main);
+    var st=document.createElement('span'); st.className='ppStatus '+p.status;
+    st.textContent=p.status==='cleared'?'🚪 탈출 완료':(p.status==='combat'?'⚔️ 전투 중':'🔒 복역 중');
+    row.appendChild(st);
+    box.appendChild(row);
+  }
+  var cnt=$('ppCount'); if(cnt) cnt.textContent=list.length+'/'+(net.max||5);
+}
 function updateUI(dt){
   uiT+=dt;
   if(uiT<0.09) return;
@@ -2431,6 +2713,9 @@ function updateUI(dt){
     arc.style.strokeDashoffset=(CIRC*(1-clamp(tt/tm,0,1))).toFixed(1);
   }
   var kn=$('keyNum'); if(kn) kn.textContent=String(gotKeys.size);
+  updateHpBar();
+  var on=$('onlineN'); if(on) on.textContent=String(1+others.length);
+  if(onlineOpen) renderPlayersPanel(false);
   renderTeamDots();
   var ob=$('objText'), ot=objective();
   if(ob.textContent!==ot) ob.textContent=ot;
@@ -2630,7 +2915,7 @@ function renderMenu(){
   if(wl) wl.textContent='공용 감옥 '+(net.gen||worldInfo.gen||1)+'호 · 접속 '+
     (worldInfo.onlineCount||(1+others.length))+'/'+(net.max||5)+'명 · 🔑 '+gotKeys.size+'/3';
   var wb=$('btnWorldReset');
-  if(wb) wb.textContent=worldInfo.escaped?'🔄 감옥 벽·열쇠 초기화 (새 판) · 지금 탈출 완료 상태':'🔄 감옥 벽·열쇠 초기화 (새 판)';
+  if(wb) wb.textContent=worldInfo.escaped?'🔄 감옥 맵 초기화 (벽·열쇠) · 지금 탈출 완료 상태':'🔄 감옥 맵 초기화 (벽·열쇠)';
 }
 
 /* ===================== input ===================== */
@@ -2863,6 +3148,11 @@ function bindInput(){
   });
   $('btnResetYes').addEventListener('pointerdown',function(){ resetAll(); });
   $('btnResetNo').addEventListener('pointerdown',function(){ $('resetConfirm').classList.add('hide'); });
+  /* 접속자 목록 팝업 (상단 중앙 상태 바의 👥 버튼) */
+  var obl=$('onlineBtn');
+  if(obl) obl.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); togglePlayersPanel(); });
+  var ppc=$('ppClose');
+  if(ppc) ppc.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); togglePlayersPanel(false); });
   /* 공용 감옥(벽·열쇠) 초기화 */
   $('btnWorldReset').addEventListener('pointerdown',function(){
     $('resetConfirm').classList.add('hide');
@@ -3218,12 +3508,15 @@ function transformInto(dst,src,ox,oy,oz,yaw,tint){
     dst.n++;
   }
 }
-function pushCharacter(x,z,y,yaw2,colIdx,anim,t,ph){
+function pushCharacter(x,z,y,yaw2,colIdx,anim,t,ph,hurtTint){
   buildCharLocal(localA,localB,anim,t,ph);
   var bob=(anim==='walk')?Math.abs(Math.sin(t*9.0))*0.045
         :(anim==='vac'?Math.sin(t*3.2)*0.014:Math.sin(t*2.1)*0.012);
-  transformInto(charS,localA,x,y+bob,z,yaw2,CH_COLORS[colIdx]||CH_COLORS[0]);
-  transformInto(charP,localB,x,y+bob,z,yaw2,null);
+  var base=CH_COLORS[colIdx]||CH_COLORS[0];
+  var tint=base;
+  if(hurtTint) tint=[base[0]*hurtTint[0],base[1]*hurtTint[1],base[2]*hurtTint[2]];
+  transformInto(charS,localA,x,y+bob,z,yaw2,tint);
+  transformInto(charP,localB,x,y+bob,z,yaw2,hurtTint||null);
 }
 function buildCharacters(){
   charS.n=0; charP.n=0;
@@ -3234,7 +3527,7 @@ function buildCharacters(){
       var o=others[i];
       var pa=0;
       if(o.punchT>0) pa=Math.sin(Math.PI*clamp(1-o.punchT/0.26,0,1));
-      pushCharacter(o.x,o.z,0,o.yaw,o.color,o.anim,o.t||0,pa);
+      pushCharacter(o.x,o.z,0,o.yaw,o.color,o.anim,o.t||0,pa,o.hurtT>0?[1.45,0.55,0.55]:null);
     }
   }
   flushDynamic('charS',charS);
@@ -3246,8 +3539,8 @@ function buildCharacters(){
 var MULTI=true;
 var lobbyMode=true, lobbyYaw=3.14159, selColor=0, nickName='죄수';
 var net={mode:'room',pid:'',busy:false,ver:0,gen:0,entered:false,max:5,
-  pendingHits:[],pendingDestroy:[],pendingKeys:[],syncT:0,lobbyT:0,
-  chatSeq:0,chatBusy:false};
+  pendingHits:[],pendingDestroy:[],pendingKeys:[],pendingPvp:[],pendingDropPick:[],
+  syncT:0,lobbyT:0,chatSeq:0,chatBusy:false,resetLock:false};
 var worldInfo={gen:1,escaped:false,keyCount:0,onlineCount:0,registered:[]};
 var lobbyFails=0, colorTouched=false;
 var others=[];
@@ -3389,20 +3682,27 @@ function enterWorld(){
   lbError('입장 중…');
   apiPost('/api/enter',{name:nm,color:selColor}).then(function(d){
     if(!d||!d.ok){ lbError((d&&d.message)||'입장할 수 없습니다.'); return; }
-    net.pid=d.pid; net.entered=true; net.mode='room';
+    net.pid=d.pid; net.entered=true; net.mode='room'; net.resetLock=false;
+    net.busy=false; net.syncT=0;
+    net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[]; net.pendingPvp=[]; net.pendingDropPick=[];
+    knownNames=null; myHitSeq=-1; myDeathSeq=-1; myKnockSeq=-1;
+    worldDrops=[]; dropSig=''; dropMeshDirty=true; dropAskAt={};
+    hp=HP_MAX; hurtT=0; knockVX=0; knockVZ=0; pvpCdMap={};
     if(d.max) net.max=d.max;
     if(d.player&&!d.isNew) applySave(d.player);
-    applyRoom(d.room,{skipEscape:true});
+    applyRoom(d.room,{skipEscape:true,initial:true});
     lbError('');
     beginGame();
     var n=(d.room&&d.room.onlineCount)||1;
     toast('🪟 공용 감옥 '+((d.room&&d.room.gen)||1)+'호 · '+n+'명 접속 중','jade');
-    if(d.room&&d.room.escaped) toast('이미 탈출한 감옥입니다 · [새 감옥 시작] 가능','gold');
+    if(d.room&&d.room.escaped) toast('이미 탈출한 감옥입니다 · [새 판] 가능','gold');
   });
 }
 function newWorld(){
   var yc=$('btnWorldResetYes');
   if(yc) yc.disabled=true;
+  /* 초기화 전에 대기 중인 옛 타격·열쇠·공격은 버린다 (새 감옥을 다시 더럽히지 않게) */
+  net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[]; net.pendingPvp=[]; net.pendingDropPick=[];
   apiPost('/api/world/reset',{name:nickName}).then(function(d){
     if(yc) yc.disabled=false;
     if(!d||!d.ok){
@@ -3416,7 +3716,7 @@ function newWorld(){
     applyRoom(d.room,{skipEscape:true});
     var nb=$('btnNewWorld'); if(nb) nb.classList.add('hide');
     worldInfo.escaped=false;
-    toast('🔄 새 감옥 '+(d.gen||'')+'호 시작!','jade');
+    toast('🔄 새 감옥 '+(d.gen||'')+'호 시작! 벽·열쇠가 초기화됐습니다','jade');
   });
 }
 /* ===================== 로비로 나가기 ===================== */
@@ -3434,15 +3734,18 @@ function leaveGame(){
   if(pcMode) exitLock();
   toggleChat(false);
   /* 동기화 타이머·대기 큐 정지 */
-  net.entered=false; net.busy=false; net.syncT=0; net.lobbyT=0;
-  net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[];
+  net.entered=false; net.busy=false; net.syncT=0; net.lobbyT=0; net.resetLock=false;
+  net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[]; net.pendingPvp=[]; net.pendingDropPick=[];
   if(wasIn){
     apiPost('/api/leave',{name:nickName,pid:net.pid}).then(function(d){
       if(!d||!d.ok) lbError('퇴장 알림을 보내지 못했습니다 · 잠시 후 자동으로 정리됩니다');
     });
   }
   net.pid=''; net.ver=0; net.gen=0;
-  others=[];
+  others=[]; worldDrops=[]; dropSig=''; dropMeshDirty=true; dropAskAt={};
+  knownNames=null; myHitSeq=-1; myDeathSeq=-1; myKnockSeq=-1;
+  hp=HP_MAX; hurtT=0; knockVX=0; knockVZ=0; pvpCdMap={}; onlineOpen=false;
+  var pp=$('playersPanel'); if(pp) pp.classList.add('hide');
   vacOn=false;
   var bv=$('btnVac'); if(bv) bv.classList.remove('on');
   var bp=$('btnPunch'); if(bp) bp.classList.remove('on');
@@ -3541,26 +3844,88 @@ function teamEscape(){
   save();
   setTimeout(function(){ showClear(true); },900);
 }
+/* ---- 내 상태(HP·피격·넉백·사망) 반영 ---- */
+function applySelfState(p){
+  if(typeof p.hp==='number') hp=clamp(p.hp|0,0,HP_MAX);
+  if(typeof p.hitSeq==='number'){
+    if(myHitSeq>=0 && p.hitSeq>myHitSeq) onSelfHit(p);
+    myHitSeq=p.hitSeq;
+  }
+  if(typeof p.knockSeq==='number'){
+    if(myKnockSeq>=0 && p.knockSeq>myKnockSeq){ knockVX+=(p.knockX||0); knockVZ+=(p.knockZ||0); }
+    myKnockSeq=p.knockSeq;
+  }
+  if(typeof p.deathSeq==='number'){
+    if(myDeathSeq>=0 && p.deathSeq>myDeathSeq) onSelfDeath(p);
+    myDeathSeq=p.deathSeq;
+  }
+}
+function onSelfHit(p){
+  hurtFlash(0.75);
+  shake=Math.max(shake,1.15);
+  SFX.hurt();
+  flashScreen(0.26,'#ff2a1e',0.35);
+}
+function onSelfDeath(p){
+  hp=HP_MAX; hurtT=0.9;
+  flashScreen(0.55,'#ff2a1e',0.6);
+  px=10.5; pz=10.5; yaw=0.72; pitch=-0.02; velX=0; velZ=0; knockVX=0; knockVZ=0;
+  if(typeof p.coins==='number'&&isFinite(p.coins)) coins=Math.max(0,Number(p.coins));
+  if(p.tank){ tank.c=p.tank.c||0; tank.s=p.tank.s||0; tank.g=p.tank.g||0; tank.m=p.tank.m||0; }
+  save();
+  SFX.death(); shake=1.7;
+  toast('💀 쓰러졌습니다! 돈·광석 절반을 떨어뜨렸습니다','gold');
+  discover('쓰러짐','돈·광석 절반을 드롭 · 감방에서 HP 8로 부활');
+}
+function applyPickups(list){
+  var gotC=0, gotT=0;
+  for(var i=0;i<list.length;i++){
+    var pk=list[i]; if(!pk) continue;
+    if(pk.coins>0){ coins+=pk.coins; stats.earned+=pk.coins; gotC+=pk.coins; }
+    if(pk.tank){
+      for(var k in pk.tank){
+        if(tank[k]!==undefined && pk.tank[k]>0){ tank[k]+=pk.tank[k]|0; gotT+=pk.tank[k]|0; }
+      }
+    }
+  }
+  if(gotC>0||gotT>0){
+    SFX.coin();
+    var parts=[];
+    if(gotC>0) parts.push('💰 +$'+fmt(gotC));
+    if(gotT>0) parts.push('🪙 광석 '+gotT+'개');
+    toast('떨어진 전리품 획득 · '+parts.join(' '),'gold');
+    save();
+  }
+}
 function applyRoom(room,opts){
   if(!room) return;
   opts=opts||{};
+  var rg=room.gen||1;
+  if(rg<net.gen) return;   /* 늦게 도착한 옛 세대 응답은 무시 (초기화 되돌림 방지) */
   net.ver=room.ver||0;
   if(room.max) net.max=room.max;
   var i,k,w;
-  /* 세대(gen)가 바뀌면 = 새 감옥: 벽·열쇠·상자 전부 초기화 */
-  if((room.gen||1)!==net.gen){
-    net.gen=room.gen||1;
-    worldInfo.gen=net.gen;
+  /* 세대(gen)가 바뀌면 = 새 감옥: 벽·열쇠·상자·드롭·대기 큐 전부 초기화 */
+  if(rg!==net.gen){
+    net.gen=rg;
+    worldInfo.gen=rg;
     initWalls();
     destroyed=new Set(); gotKeys=new Set();
-    items.chest=false; items.bombTaken=false; items.stash=false;
+    if(!opts.initial){
+      items.chest=false; items.bombTaken=false; items.stash=false; items.keys=0;
+    }
+    net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[];
+    net.pendingPvp=[]; net.pendingDropPick=[];
+    worldDrops=[]; dropSig=''; dropMeshDirty=true; dropAskAt={};
+    hp=HP_MAX; hurtT=0; knockVX=0; knockVZ=0; pvpCdMap={};
     worldDirty=true;
     if(net.entered&&!lobbyMode){
       px=10.5; pz=10.5; yaw=0.72; pitch=-0.02; velX=0; velZ=0;
       stats.cleared=false;
       closeOverlay('ovlClear');
-      toast('🔄 새 감옥이 열렸습니다 · 다시 탈출해 보자','jade');
+      toast('🔄 새 감옥이 열렸습니다 · 벽·열쇠가 초기화됐습니다','jade');
     }
+    save();   /* localStorage의 옛 destroyed/keys/pos 를 새 상태로 덮어쓴다 */
   }
   worldInfo.escaped=!!room.escaped;
   worldInfo.keyCount=(room.keys||[]).length;
@@ -3575,9 +3940,9 @@ function applyRoom(room,opts){
     if(!Object.prototype.hasOwnProperty.call(dmg,k)) continue;
     w=walls.get(k);
     if(w&&!w.dead){
-      var hp=Number(dmg[k]);
-      if(isFinite(hp)&&hp<w.hp){
-        w.hp=hp;
+      var hpv=Number(dmg[k]);
+      if(isFinite(hpv)&&hpv<w.hp){
+        w.hp=hpv;
         var st=Math.floor(clamp(1-w.hp/w.max,0,1)*4);
         if(st!==w.stage){ w.stage=st; worldDirty=true; }
         if(w.hp<=0){ w.dead=true; worldDirty=true; }
@@ -3586,24 +3951,66 @@ function applyRoom(room,opts){
   }
   var ks=room.keys||[];
   for(i=0;i<ks.length;i++) addKey(ks[i],true,true);
-  var arr=room.players||[], next=[], j, found;
+  var arr=room.players||[], next=[], j, found, meP=null;
   for(i=0;i<arr.length;i++){
     var p=arr[i];
-    if(p.id===net.pid) continue;
+    if(p.id===net.pid){ meP=p; continue; }
     found=null;
     for(j=0;j<others.length;j++) if(others[j].id===p.id) found=others[j];
     if(!found){
       found={id:p.id,x:p.x,z:p.z,yaw:p.yaw||0,tx:p.x,tz:p.z,tyaw:p.yaw||0,
         anim:p.anim||'idle',name:p.name||'죄수',color:p.color||0,punchT:0,
-        vac:p.anim==='vac',t:Math.random()*9};
+        vac:p.anim==='vac',t:Math.random()*9,hp:HP_MAX,maxHp:HP_MAX,
+        hitSeq:0,deathSeq:0,hurtT:0,coins:0,status:'jailed'};
     }
     found.tx=p.x; found.tz=p.z; found.tyaw=p.yaw||0; found.anim=p.anim||'idle';
     found.name=p.name||'죄수'; found.color=p.color||0;
     if(p.punch&&!(found.punchT>0)){ found.punchT=0.26; found.side=(found.side===1?-1:1); }
+    if(typeof p.hp==='number') found.hp=clamp(p.hp|0,0,HP_MAX);
+    if(typeof p.maxHp==='number') found.maxHp=p.maxHp||HP_MAX;
+    if(typeof p.hitSeq==='number'){
+      if(found.hitSeq && p.hitSeq>found.hitSeq) found.hurtT=0.5;
+      found.hitSeq=p.hitSeq;
+    }
+    if(typeof p.deathSeq==='number') found.deathSeq=p.deathSeq|0;
+    if(typeof p.coins==='number') found.coins=p.coins;
+    if(p.status) found.status=p.status;
     next.push(found);
   }
   others=next;
+  /* 떨어진 코인·광석 드롭 */
+  var rd=room.drops||[], nd=[];
+  for(i=0;i<rd.length;i++){
+    var dr=rd[i];
+    if(!dr||typeof dr.id!=='string') continue;
+    var ex=null;
+    for(j=0;j<worldDrops.length;j++) if(worldDrops[j].id===dr.id){ ex=worldDrops[j]; break; }
+    if(ex){ ex.x=dr.x; ex.z=dr.z; ex.coins=dr.coins||0; ex.tank=dr.tank||{}; ex.t=dr.t||0; nd.push(ex); }
+    else nd.push({id:dr.id,x:dr.x,z:dr.z,coins:dr.coins||0,tank:dr.tank||{},t:dr.t||0});
+  }
+  worldDrops=nd;
+  var ds='';
+  for(i=0;i<nd.length;i++) ds+=nd[i].id+':'+nd[i].coins+':'+JSON.stringify(nd[i].tank)+';';
+  if(ds!==dropSig){ dropSig=ds; dropMeshDirty=true; }
+  /* 내 HP·피격·사망 처리 */
+  if(meP) applySelfState(meP);
+  /* 누가 들어오고 나갔는지 실시간 토스트 */
+  var curNames=[nickName||'나'];
+  for(i=0;i<others.length;i++) curNames.push(others[i].name||'죄수');
+  if(knownNames!==null && net.entered && !lobbyMode){
+    var ci2;
+    for(ci2=0;ci2<curNames.length;ci2++){
+      var nm2=curNames[ci2];
+      if(nm2!==nickName && knownNames.indexOf(nm2)<0) toast('🟢 '+nm2+'님이 감옥에 들어왔습니다','jade');
+    }
+    for(ci2=0;ci2<knownNames.length;ci2++){
+      var pn=knownNames[ci2];
+      if(pn!==nickName && curNames.indexOf(pn)<0) toast('👋 '+pn+'님이 감옥을 떠났습니다');
+    }
+  }
+  knownNames=curNames;
   renderTeamDots();
+  if(onlineOpen) renderPlayersPanel(false);
   if(room.escaped&&!stats.cleared&&!lobbyMode&&!opts.skipEscape) teamEscape();
   if(room.escaped){ var nwm=$('btnNewWorld'); if(nwm) nwm.classList.remove('hide'); }
 }
@@ -3627,14 +4034,17 @@ function netTick(dt){
     return;
   }
   if(!net.entered) return;
+  if(net.resetLock) return;   /* 전체 초기화 진행 중: 옛 세이브를 다시 올리지 않는다 */
   net.syncT-=dt;
   if(net.syncT>0||net.busy) return;
   net.syncT=0.32;
-  var body={pid:net.pid,name:nickName,color:selColor,
+  var body={pid:net.pid,name:nickName,color:selColor,gen:net.gen,
     x:px,z:pz,yaw:yaw,pitch:pitch,anim:animState(),punch:swing.dur>0?1:0,
     hits:net.pendingHits,destroy:net.pendingDestroy,pickup:net.pendingKeys,
+    pvp:net.pendingPvp,pickupDrops:net.pendingDropPick,
     escaped:stats.cleared,save:collectedSave(),chatSeq:net.chatSeq};
   net.pendingHits=[]; net.pendingDestroy=[]; net.pendingKeys=[];
+  net.pendingPvp=[]; net.pendingDropPick=[];
   net.busy=true;
   apiPost('/api/sync',body).then(function(d){
     net.busy=false;
@@ -3642,6 +4052,7 @@ function netTick(dt){
       if(d&&d.message&&Math.random()<0.15) lbError(d.message);
       return;
     }
+    if(d.pickups&&d.pickups.length) applyPickups(d.pickups);
     applyRoom(d.room,{});
     if(d.chat&&d.chat.length) absorbChat(d.chat);
   });
@@ -3786,6 +4197,7 @@ function loop(t){
   if(!paused) update(dt);
   if(worldDirty) buildWorld();
   if(shardDirty) buildShardMesh();
+  if(dropMeshDirty){ buildDropMesh(); dropMeshDirty=false; }
   buildView();
   render();
   drawFX(dt);
@@ -3816,12 +4228,17 @@ function init(){
   buildWorld();
   refreshView();
   buildShop();
+  buildHpBar();
   bindInput();
   detectPC();
   lobbyMode=true;
   document.body.classList.add('lobby');
   paused=true;
   bindLobby();
+  if(ld('resetDone','')==='1'){
+    sv('resetDone','');
+    lbError('🧨 전체 초기화 완료 · 닉네임 확인 후 다시 입장하세요');
+  }
   var ov=$('ovlLobby');
   if(ov) ov.classList.remove('hide');
   var h=$('hint');

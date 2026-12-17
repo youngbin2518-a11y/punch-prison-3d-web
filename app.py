@@ -12,6 +12,7 @@
   같은 닉네임으로 다시 들어오면 이어서 플레이할 수 있게 한다.
 """
 import json
+import math
 import os
 import random
 import threading
@@ -29,6 +30,11 @@ SPAWN_X, SPAWN_Z = 10.5, 10.5
 SPAWN_YAW, SPAWN_PITCH = 0.72, -0.02
 POS_MIN, POS_MAX = 0.5, 60.0
 FLUSH_EVERY = 2.0         # 초: 변경분 주기 플러시 (debounce)
+MAX_HP = 8                # 모든 플레이어 체력 8칸
+PVP_HIT_CD = 0.45         # 같은 피격자가 연속으로 맞지 않는 쿨타임(초)
+PVP_REGEN_DELAY = 10.0    # 비전투 상태가 이만큼 지나면
+PVP_REGEN_EVERY = 10.0    # 10초마다 체력 1칸 자연 회복
+PVP_INVULN = 1.5          # 부활 직후 무적 시간(초)
 UPG_KEYS = ("power", "speed", "suck", "tank", "rage", "auto")
 TANK_KEYS = ("c", "s", "g", "m")
 ITEM_KEYS = ("dynamite", "key", "chest", "note", "stash", "bombTaken", "keys")
@@ -420,7 +426,9 @@ STORE = Store()
 WORLD = {
     "destroyed": [], "damage": {}, "keys": [],
     "escaped": False, "escaped_at": None, "gen": 1, "ver": 1,
+    "drops": [],      # 사망 드롭(코인·광석): 프로세스 메모리(재시작 시 사라짐)
 }
+DROP_SEQ = [100]
 ONLINE = {}       # pkey -> 접속 세션
 SAVES = {}        # pkey -> 플레이어 세이브
 DIRTY = {"world": False, "players": set()}
@@ -504,19 +512,68 @@ def _prune_online(now):
             WORLD["ver"] += 1
 
 
-def _session_public(sess):
+def _sess_hp(sess):
+    return _int(sess.get("hp", MAX_HP), 0, MAX_HP, MAX_HP)
+
+
+def _new_session(pid, name, color, rec, now):
+    return {
+        "pid": pid, "name": name, "color": color,
+        "x": rec["x"], "z": rec["z"], "yaw": rec["yaw"], "pitch": rec["pitch"],
+        "anim": "idle", "punch": 0, "ts": now,
+        "hp": MAX_HP, "maxHp": MAX_HP,
+        "hitSeq": 0, "deathSeq": 0, "knockSeq": 0, "knockX": 0.0, "knockZ": 0.0,
+        "lastHitAt": 0.0, "lastCombatAt": 0.0, "lastRegenAt": now,
+        "invulUntil": 0.0,
+    }
+
+
+def _session_public(sess, rec=None, now=None):
+    now = _now() if now is None else now
+    rec = rec or {}
+    stats = rec.get("stats") or {}
+    if stats.get("cleared"):
+        status = "cleared"
+    elif (now - sess.get("lastCombatAt", 0.0)) < 3.0:
+        status = "combat"
+    else:
+        status = "jailed"
+    tank = rec.get("tank") or {}
     return {
         "id": sess["pid"], "name": sess["name"], "color": sess["color"],
         "x": round(sess["x"], 2), "z": round(sess["z"], 2),
         "yaw": round(sess["yaw"], 3), "pitch": round(sess["pitch"], 3),
         "anim": sess["anim"], "punch": sess["punch"],
+        "hp": _sess_hp(sess), "maxHp": MAX_HP,
+        "hitSeq": sess.get("hitSeq", 0), "deathSeq": sess.get("deathSeq", 0),
+        "knockSeq": sess.get("knockSeq", 0),
+        "knockX": round(sess.get("knockX", 0.0), 3),
+        "knockZ": round(sess.get("knockZ", 0.0), 3),
+        "coins": round(float(rec.get("coins", 0) or 0), 2),
+        "tank": {k: int(tank.get(k, 0) or 0) for k in TANK_KEYS},
+        "status": status,
     }
+
+
+def _drops_public():
+    out = []
+    for d in (WORLD.get("drops") or [])[-40:]:
+        tk = d.get("tank") or {}
+        out.append({
+            "id": d.get("id", ""),
+            "x": round(float(d.get("x", 0)), 2),
+            "z": round(float(d.get("z", 0)), 2),
+            "coins": round(float(d.get("coins", 0) or 0), 2),
+            "tank": {k: int(tk.get(k, 0) or 0) for k in TANK_KEYS},
+            "t": d.get("t", 0),
+        })
+    return out
 
 
 def _room_public():
     now = _now()
     _prune_online(now)
-    players = [_session_public(s) for s in ONLINE.values()]
+    players = [_session_public(s, SAVES.get(pk), now) for pk, s in ONLINE.items()]
     return {
         "code": WORLD_ID,
         "players": players,
@@ -524,6 +581,7 @@ def _room_public():
         "destroyed": WORLD["destroyed"],
         "damage": WORLD["damage"],
         "keys": WORLD["keys"],
+        "drops": _drops_public(),
         "escaped": WORLD["escaped"],
         "escaped_at": WORLD["escaped_at"],
         "gen": WORLD["gen"],
@@ -551,6 +609,159 @@ def _new_pid():
 
 
 # --------------------------------------------------------------------------
+# PvP(체력 8칸) · 사망 드롭
+# --------------------------------------------------------------------------
+def _find_sess_by_pid(pid):
+    for pk, s in ONLINE.items():
+        if s.get("pid") == pid:
+            return pk, s
+    return None, None
+
+
+def _pvp_kill(att_sess, ts, tpk, now):
+    """HP 0: 보유 코인·탱크 광석의 절반을 사망 위치에 드롭하고 감방 입구에서 HP 8로 부활."""
+    rec = SAVES.get(tpk)
+    if rec is None:
+        rec = _default_player(ts.get("name") or "죄수", ts.get("color", 0), now)
+        rec["pkey"] = tpk
+        SAVES[tpk] = rec
+    coins = float(rec.get("coins", 0) or 0)
+    drop_coins = coins * 0.5
+    if drop_coins > 0:
+        rec["coins"] = coins - drop_coins
+    tank = dict(rec.get("tank") or {})
+    drop_tank = {}
+    for k in TANK_KEYS:
+        cnt = int(tank.get(k, 0) or 0)
+        if cnt >= 2:
+            drop_tank[k] = cnt // 2
+            tank[k] = cnt - drop_tank[k]
+    rec["tank"] = tank
+    if drop_coins > 0 or drop_tank:
+        DROP_SEQ[0] += 1
+        drops = WORLD.setdefault("drops", [])
+        drops.append({
+            "id": "d%05d" % DROP_SEQ[0],
+            "x": round(float(ts["x"]), 2), "z": round(float(ts["z"]), 2),
+            "coins": round(drop_coins, 2), "tank": drop_tank,
+            "t": now, "by": att_sess.get("name", ""),
+        })
+        del drops[:-30]
+    # 부활: 감방 시작 위치, HP 8/8
+    rec["x"], rec["z"] = SPAWN_X, SPAWN_Z
+    rec["yaw"], rec["pitch"] = SPAWN_YAW, SPAWN_PITCH
+    rec["last_seen"] = now
+    DIRTY["players"].add(tpk)
+    ts["x"], ts["z"] = SPAWN_X, SPAWN_Z
+    ts["yaw"], ts["pitch"] = SPAWN_YAW, SPAWN_PITCH
+    ts["hp"] = MAX_HP
+    ts["deathSeq"] = ts.get("deathSeq", 0) + 1
+    ts["invulUntil"] = now + PVP_INVULN
+    ts["lastHitAt"] = now
+    ts["lastCombatAt"] = now
+    ts["lastRegenAt"] = now
+    ts["knockX"] = 0.0
+    ts["knockZ"] = 0.0
+    ts["anim"] = "idle"
+    _chat_add(att_sess.get("name", "누군가"), att_sess.get("color", 0),
+              "💀 %s님이 %s님을 쓰러뜨렸습니다 · 돈·광석 절반 드롭" %
+              (att_sess.get("name", "?"), ts.get("name", "?")), True)
+    WORLD["ver"] += 1
+
+
+def _pvp_apply(att_pkey, att_sess, attacks, now):
+    """attacks: [{to: 피격자 pid, dmg: 1|2, power: 0|1}] → 하나라도 적용되면 True."""
+    if not isinstance(attacks, list):
+        return False
+    applied = False
+    for at in attacks[:8]:
+        if not isinstance(at, dict):
+            continue
+        tpid = at.get("to")
+        if not isinstance(tpid, str) or not tpid or tpid == att_sess.get("pid"):
+            continue
+        tpk, ts = _find_sess_by_pid(tpid)
+        if ts is None:
+            continue
+        if now < ts.get("invulUntil", 0.0):
+            continue
+        if now - ts.get("lastHitAt", 0.0) < PVP_HIT_CD:
+            continue
+        dx = ts["x"] - att_sess["x"]
+        dz = ts["z"] - att_sess["z"]
+        dist = math.sqrt(dx * dx + dz * dz)
+        if dist > 6.0:                      # 서버 쪽 관대한 사거리 검증
+            continue
+        dmg = _int(at.get("dmg", 1), 1, 2, 1)
+        power = bool(at.get("power"))
+        nx = 0.0
+        nz = 0.0
+        if dist > 0.05:
+            nx, nz = dx / dist, dz / dist
+        if nx or nz:
+            kick = 10.5 if power else 7.5   # 넉백 속도 임펄스(클라이언트가 충돌 검사 후 적용)
+            ts["knockX"] = round(nx * kick, 3)
+            ts["knockZ"] = round(nz * kick, 3)
+            ts["knockSeq"] = ts.get("knockSeq", 0) + 1
+        ts["hitSeq"] = ts.get("hitSeq", 0) + 1
+        ts["lastHitAt"] = now
+        ts["lastCombatAt"] = now
+        att_sess["lastCombatAt"] = now
+        ts["hp"] = max(0, _sess_hp(ts) - dmg)
+        ts["anim"] = "hit"
+        applied = True
+        WORLD["ver"] += 1
+        if ts["hp"] <= 0:
+            _pvp_kill(att_sess, ts, tpk, now)
+    return applied
+
+
+def _apply_drop_pickups(pkey, rec, ids, sess):
+    """떨어진 코인·광석 드롭 줍기. 실제로 받은 것만 [{id, coins, tank}]로 돌려준다."""
+    if not isinstance(ids, list):
+        return []
+    out = []
+    drops = WORLD.get("drops") or []
+    for did in ids[:8]:
+        if not isinstance(did, str) or not did:
+            continue
+        found = None
+        for d in drops:
+            if d.get("id") == did:
+                found = d
+                break
+        if found is None:
+            continue
+        dx = float(found.get("x", 0)) - float(sess.get("x", 0))
+        dz = float(found.get("z", 0)) - float(sess.get("z", 0))
+        if dx * dx + dz * dz > 4.5 * 4.5:     # 너무 멀면 거부
+            continue
+        drops.remove(found)
+        gc = round(float(found.get("coins", 0) or 0), 2)
+        rec["coins"] = float(rec.get("coins", 0) or 0) + gc
+        tank = dict(rec.get("tank") or {})
+        upg = rec.get("upg") or {}
+        tmax = 30 + 18 * int(upg.get("tank", 0) or 0)
+        cur = sum(int(tank.get(k, 0) or 0) for k in TANK_KEYS)
+        took = {}
+        ft = found.get("tank") or {}
+        for k in TANK_KEYS:
+            n = int(ft.get(k, 0) or 0)
+            if n <= 0:
+                continue
+            room_n = max(0, min(n, tmax - cur))
+            cur += room_n
+            if room_n > 0:
+                tank[k] = int(tank.get(k, 0) or 0) + room_n
+                took[k] = room_n
+        rec["tank"] = tank
+        DIRTY["players"].add(pkey)
+        WORLD["ver"] += 1
+        out.append({"id": did, "coins": gc, "tank": took})
+    return out
+
+
+# --------------------------------------------------------------------------
 # 라우트
 # --------------------------------------------------------------------------
 @app.get("/healthz")
@@ -562,6 +773,7 @@ def healthz():
             "online": len(ONLINE), "players": len(SAVES),
             "gen": WORLD["gen"], "escaped": WORLD["escaped"],
             "keys": len(WORLD["keys"]), "destroyed": len(WORLD["destroyed"]),
+            "drops": len(WORLD.get("drops") or []),
             "t": _now(),
         })
 
@@ -633,11 +845,7 @@ def enter():
         rec["last_seen"] = now
         rec["plays"] = _int(rec.get("plays", 0), 0, 10 ** 7, 0) + 1
         pid = _new_pid()
-        ONLINE[pkey] = {
-            "pid": pid, "name": name, "color": color,
-            "x": rec["x"], "z": rec["z"], "yaw": rec["yaw"], "pitch": rec["pitch"],
-            "anim": "idle", "punch": 0, "ts": now,
-        }
+        ONLINE[pkey] = _new_session(pid, name, color, rec, now)
         WORLD["ver"] += 1
         try:
             STORE.save_player(rec)
@@ -674,12 +882,18 @@ def sync():
             if len(ONLINE) >= MAX_ONLINE:
                 return jsonify({"ok": False, "error": "full",
                                 "message": "감옥이 가득 찼습니다 (최대 %d명)." % MAX_ONLINE}), 409
-            sess = {"pid": data.get("pid") or _new_pid(), "name": name,
-                    "color": rec["color"], "x": rec["x"], "z": rec["z"],
-                    "yaw": rec["yaw"], "pitch": rec["pitch"],
-                    "anim": "idle", "punch": 0, "ts": now}
+            sess = _new_session(data.get("pid") or _new_pid(), name,
+                                rec["color"], rec, now)
             ONLINE[pkey] = sess
             WORLD["ver"] += 1
+
+        # 클라이언트 세대(gen) 확인: 월드 초기화 전에 출발한 늦은 sync 요청이
+        # 새 감옥의 벽·열쇠·내 세이브를 되돌리지 못하게 막는다.
+        try:
+            cgen = int(data.get("gen")) if data.get("gen") is not None else WORLD["gen"]
+        except (TypeError, ValueError):
+            cgen = WORLD["gen"]
+        stale = (cgen != WORLD["gen"])
 
         color = _clean_color(data.get("color", rec["color"]))
         sess["name"] = name
@@ -694,49 +908,50 @@ def sync():
         sess["punch"] = 1 if data.get("punch") else 0
         sess["ts"] = now
 
-        # ---- 월드: 벽 타격 / 파괴 / 열쇠 / 탈출 ----
-        hits = data.get("hits") or []
-        if isinstance(hits, list):
-            for hit in hits[:40]:
-                if not isinstance(hit, dict):
-                    continue
-                try:
-                    k = "%d,%d" % (int(hit["i"]), int(hit["j"]))
-                    hp = float(hit["hp"])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if hp != hp:
-                    continue
-                cur = WORLD["damage"].get(k)
-                WORLD["damage"][k] = hp if cur is None else min(cur, hp)
+        # ---- 월드: 벽 타격 / 파괴 / 열쇠 / 탈출 (현재 세대 클라이언트만) ----
+        if not stale:
+            hits = data.get("hits") or []
+            if isinstance(hits, list):
+                for hit in hits[:40]:
+                    if not isinstance(hit, dict):
+                        continue
+                    try:
+                        k = "%d,%d" % (int(hit["i"]), int(hit["j"]))
+                        hp = float(hit["hp"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if hp != hp:
+                        continue
+                    cur = WORLD["damage"].get(k)
+                    WORLD["damage"][k] = hp if cur is None else min(cur, hp)
+                    important = True
+            des = data.get("destroy") or []
+            if isinstance(des, list):
+                for k in des[:40]:
+                    if isinstance(k, str) and k and k not in WORLD["destroyed"]:
+                        WORLD["destroyed"].append(k)
+                        important = True
+                if len(WORLD["destroyed"]) > 600:
+                    WORLD["destroyed"] = WORLD["destroyed"][-600:]
+            pick = data.get("pickup") or []
+            if isinstance(pick, list):
+                for k in pick[:10]:
+                    if isinstance(k, str) and k and k not in WORLD["keys"]:
+                        WORLD["keys"].append(k)
+                        WORLD["ver"] += 1
+                        important = True
+            if data.get("escaped") and not WORLD["escaped"]:
+                WORLD["escaped"] = True
+                WORLD["escaped_at"] = now
+                WORLD["ver"] += 1
                 important = True
-        des = data.get("destroy") or []
-        if isinstance(des, list):
-            for k in des[:40]:
-                if isinstance(k, str) and k and k not in WORLD["destroyed"]:
-                    WORLD["destroyed"].append(k)
-                    important = True
-            if len(WORLD["destroyed"]) > 600:
-                WORLD["destroyed"] = WORLD["destroyed"][-600:]
-        pick = data.get("pickup") or []
-        if isinstance(pick, list):
-            for k in pick[:10]:
-                if isinstance(k, str) and k and k not in WORLD["keys"]:
-                    WORLD["keys"].append(k)
-                    WORLD["ver"] += 1
-                    important = True
-        if data.get("escaped") and not WORLD["escaped"]:
-            WORLD["escaped"] = True
-            WORLD["escaped_at"] = now
-            WORLD["ver"] += 1
-            important = True
-            _chat_add(name, sess["color"], "감옥 탈출 성공! 모두 수고했어요 🎉", True)
-        if important:
-            WORLD["ver"] += 1
+                _chat_add(name, sess["color"], "감옥 탈출 성공! 모두 수고했어요 🎉", True)
+            if important:
+                WORLD["ver"] += 1
 
         # ---- 내 세이브 ----
         save = data.get("save")
-        if isinstance(save, dict):
+        if isinstance(save, dict) and not stale:
             merged = _clean_save(save, rec)
             merged["pkey"] = pkey
             merged["name"] = name
@@ -753,6 +968,23 @@ def sync():
             rec["yaw"], rec["pitch"] = sess["yaw"], sess["pitch"]
             rec["last_seen"] = now
         DIRTY["players"].add(pkey)
+
+        # ---- PvP 피격 전달 + 사망 드롭 + 드롭 줍기 ----
+        pickups = []
+        if not stale:
+            if _pvp_apply(pkey, sess, data.get("pvp"), now):
+                important = True
+            pickups = _apply_drop_pickups(pkey, rec, data.get("pickupDrops"), sess)
+            if pickups:
+                important = True
+
+        # ---- 비전투 10초마다 체력 1칸 자연 회복 ----
+        if (_sess_hp(sess) < MAX_HP
+                and now - sess.get("lastCombatAt", 0.0) >= PVP_REGEN_DELAY
+                and now - sess.get("lastRegenAt", 0.0) >= PVP_REGEN_EVERY):
+            sess["hp"] = _sess_hp(sess) + 1
+            sess["lastRegenAt"] = now
+
         if important:
             DIRTY["world"] = True
             try:
@@ -765,7 +997,7 @@ def sync():
         chat = _chat_since(data.get("chatSeq"))
     return jsonify({"ok": True, "room": room, "t": now, "pid": sess["pid"],
                     "onlineCount": room["onlineCount"], "max": MAX_ONLINE,
-                    "chat": chat})
+                    "chat": chat, "pickups": pickups})
 
 
 @app.post("/api/leave")
@@ -814,6 +1046,7 @@ def world_reset():
         WORLD["destroyed"] = []
         WORLD["damage"] = {}
         WORLD["keys"] = []
+        WORLD["drops"] = []
         WORLD["escaped"] = False
         WORLD["escaped_at"] = None
         WORLD["ver"] += 1
@@ -834,6 +1067,14 @@ def world_reset():
         for sess in ONLINE.values():
             sess["x"], sess["z"] = SPAWN_X, SPAWN_Z
             sess["yaw"], sess["pitch"] = SPAWN_YAW, SPAWN_PITCH
+            sess["hp"] = MAX_HP
+            sess["lastHitAt"] = 0.0
+            sess["lastCombatAt"] = 0.0
+            sess["lastRegenAt"] = now
+            sess["invulUntil"] = now + 1.0
+            sess["knockX"] = 0.0
+            sess["knockZ"] = 0.0
+            sess["anim"] = "idle"
         _chat_add(name, 0, "새 감옥 %d호를 열었습니다. 모두 입구로!" % WORLD["gen"], True)
         DIRTY["world"] = True
         try:
@@ -863,6 +1104,11 @@ def player_reset():
         if sess:
             sess["x"], sess["z"] = SPAWN_X, SPAWN_Z
             sess["yaw"], sess["pitch"] = SPAWN_YAW, SPAWN_PITCH
+            sess["hp"] = MAX_HP
+            sess["knockX"] = 0.0
+            sess["knockZ"] = 0.0
+            sess["lastHitAt"] = 0.0
+            sess["lastCombatAt"] = 0.0
         try:
             STORE.save_player(rec)
         except Exception:
