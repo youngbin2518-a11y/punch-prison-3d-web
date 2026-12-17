@@ -2428,9 +2428,9 @@ function transformInto(dst,src,ox,oy,oz,yaw,tint){
     x=SD[o]; z=SD[o+2];
     D[o2]=ox+x*c+z*s;
     D[o2+1]=oy+SD[o+1];
-    D[o2+2]=oz-x*s+z*c;
+    D[o2+2]=oz+x*s-z*c;
     nx=SD[o+3]; nz=SD[o+5];
-    D[o2+3]=nx*c+nz*s; D[o2+4]=SD[o+4]; D[o2+5]=-nx*s+nz*c;
+    D[o2+3]=nx*c+nz*s; D[o2+4]=SD[o+4]; D[o2+5]=nx*s-nz*c;
     D[o2+6]=SD[o+6]; D[o2+7]=SD[o+7];
     if(tint){ D[o2+8]=SD[o+8]*tint[0]; D[o2+9]=SD[o+9]*tint[1]; D[o2+10]=SD[o+10]*tint[2]; }
     else { D[o2+8]=SD[o+8]; D[o2+9]=SD[o+9]; D[o2+10]=SD[o+10]; }
