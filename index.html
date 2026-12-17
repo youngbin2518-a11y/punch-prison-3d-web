@@ -818,7 +818,7 @@ function genConcrete(){
 }
 function genSteel(){
   var S=512,c=mkCanvas(S,S),g=c.getContext('2d'),R=mulberry(77),i;
-  g.fillStyle='#3a3f47';g.fillRect(0,0,S,S);
+  g.fillStyle='#6a6f78';g.fillRect(0,0,S,S);
   for(i=0;i<1400;i++){g.fillStyle='rgba(255,255,255,'+(0.01+R()*0.04)+')';g.fillRect(R()*S,R()*S,1+R()*40,1);}
   for(i=0;i<1400;i++){g.fillStyle='rgba(0,0,0,'+(0.02+R()*0.06)+')';g.fillRect(R()*S,R()*S,1+R()*50,1);}
   g.strokeStyle='rgba(12,13,16,.75)';g.lineWidth=5;
@@ -863,7 +863,7 @@ function genFloor(){
 }
 function genCeil(){
   var S=512,c=mkCanvas(S,S),g=c.getContext('2d'),R=mulberry(5150),i;
-  g.fillStyle='#242426';g.fillRect(0,0,S,S);
+  g.fillStyle='#3b3d43';g.fillRect(0,0,S,S);
   for(i=0;i<220;i++){
     var x=R()*S,y=R()*S,r=10+R()*80;
     var gr=g.createRadialGradient(x,y,0,x,y,r);
@@ -901,7 +901,7 @@ function genWood(){
 }
 function genMetal(){
   var S=512,c=mkCanvas(S,S),g=c.getContext('2d'),R=mulberry(606),i;
-  g.fillStyle='#454a52';g.fillRect(0,0,S,S);
+  g.fillStyle='#5b616b';g.fillRect(0,0,S,S);
   for(i=0;i<2600;i++){g.fillStyle='rgba(255,255,255,'+(0.008+R()*0.035)+')';g.fillRect(R()*S,R()*S,1+R()*3,6+R()*40);}
   for(i=0;i<1400;i++){g.fillStyle='rgba(0,0,0,'+(0.01+R()*0.05)+')';g.fillRect(R()*S,R()*S,1+R()*3,6+R()*40);}
   g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=3;
@@ -1588,11 +1588,11 @@ function buildView(){
     var depth=1.14+0.46*amount;
     var u=depth*tv, w=depth*th;
     var eX=(0.40*s-0.17*s*amount+idleX*s)*w;
-    var eY=(-0.50+0.15*amount-(vacRise>0.5?0.09:0)+idleY)*u;
+    var eY=(-0.52+0.15*amount-(vacRise>0.5?0.09:0)+idleY)*u;
     var eZ=depth;
-    var hw=0.080*u, hh=0.073*u, hd=0.066*u;
-    var g=1+0.14*amount;
-    camBox(eX+s*hw*0.18,eY-hh*0.30,eZ-hd*2.1,hw*0.86,hh*0.80,hd*1.45,sleeve);
+    var hw=0.084*u, hh=0.077*u, hd=0.070*u;
+    var g=1+0.18*amount;
+    camBox(eX+s*hw*0.18,eY-hh*0.30,eZ-hd*1.40,hw*0.86,hh*0.80,hd*0.98,sleeve);
     camBox(eX,eY,eZ-hd*1.15,hw*0.95,hh*0.92,hd*0.34,cuff);
     camBox(eX,eY,eZ-hd*0.25,hw*g,hh*g,hd*0.92,skin);
     for(var kn=0;kn<4;kn++){
