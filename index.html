@@ -1585,20 +1585,26 @@ function buildView(){
   var sleeve=[0.40,0.47,0.60], cuff=[0.30,0.36,0.47];
   /* 화면 비율 기준 크기: 어떤 화면에서도 같은 비율로 보이게 */
   function hand(s,amount){
-    var depth=1.14+0.46*amount;
+    var depth=1.08+0.44*amount;
     var u=depth*tv, w=depth*th;
-    var eX=(0.40*s-0.17*s*amount+idleX*s)*w;
-    var eY=(-0.52+0.15*amount-(vacRise>0.5?0.09:0)+idleY)*u;
+    var eX=(0.46*s-0.20*s*amount+idleX*s)*w;
+    var eY=(-0.62+0.30*amount-(vacRise>0.5?0.10:0)+idleY)*u;
     var eZ=depth;
-    var hw=0.084*u, hh=0.077*u, hd=0.070*u;
-    var g=1+0.18*amount;
-    camBox(eX+s*hw*0.18,eY-hh*0.30,eZ-hd*1.40,hw*0.86,hh*0.80,hd*0.98,sleeve);
-    camBox(eX,eY,eZ-hd*1.15,hw*0.95,hh*0.92,hd*0.34,cuff);
-    camBox(eX,eY,eZ-hd*0.25,hw*g,hh*g,hd*0.92,skin);
+    var hw=0.098*u, hh=0.092*u, hd=0.082*u;
+    var g=1.0+0.22*amount;
+    /* 팔뚝: 화면 아래 모서리로 이어지는 두 덩어리 */
+    camBox(eX+s*hw*0.55, eY-hh*1.20, eZ-hd*1.55, hw*0.95, hh*0.85, hd*0.85, sleeve);
+    camBox(eX+s*hw*0.30, eY-hh*0.60, eZ-hd*0.95, hw*0.92, hh*0.80, hd*0.55, sleeve);
+    /* 손목 커프 */
+    camBox(eX, eY, eZ-hd*0.30, hw*1.02, hh*1.00, hd*0.26, cuff);
+    /* 주먹 */
+    camBox(eX, eY, eZ+hd*0.25, hw*g, hh*g, hd*0.80, skin);
+    /* 손가락 관절 4개 */
     for(var kn=0;kn<4;kn++){
-      camBox(eX+(-0.056+0.0373*kn)*u,eY+hh*0.46,eZ+hd*0.74,hw*0.16,hh*0.30,hd*0.24,skin2);
+      camBox(eX+(-0.060+0.040*kn)*u, eY+hh*0.55*g, eZ+hd*0.70, hw*0.20, hh*0.26, hd*0.20, skin2);
     }
-    camBox(eX-s*hw*0.98,eY-hh*0.30,eZ-hd*0.05,hw*0.26,hh*0.34,hd*0.58,skin2);
+    /* 엄지 */
+    camBox(eX-s*hw*0.95, eY+hh*0.10, eZ+hd*0.30, hw*0.30, hh*0.40, hd*0.50, skin2);
   }
   if(swing.power>0){
     hand(1,ph); hand(-1,ph);
