@@ -1358,15 +1358,15 @@ function buildView(){
     var eX=(0.43*s-0.20*s*amount+idleX*s)*w;
     var eY=(-0.44+0.16*amount-(vacRise>0.5?0.10:0)+idleY)*u;
     var eZ=depth;
-    var hw=0.098*w, hh=0.092*u, hd=0.075*u;
-    var g=1+0.12*amount;
-    camBox(eX+s*hw*0.22,eY-hh*0.22,eZ-hd*2.3,hw*0.80,hh*0.78,hd*1.55,sleeve);
-    camBox(eX,eY,eZ-hd*1.20,hw*0.90,hh*0.90,hd*0.40,cuff);
-    camBox(eX,eY,eZ-hd*0.30,hw*g,hh*g,hd*0.95,skin);
+    var hw=0.088*u, hh=0.080*u, hd=0.072*u;
+    var g=1+0.14*amount;
+    camBox(eX+s*hw*0.18,eY-hh*0.30,eZ-hd*2.1,hw*0.86,hh*0.80,hd*1.45,sleeve);
+    camBox(eX,eY,eZ-hd*1.15,hw*0.95,hh*0.92,hd*0.34,cuff);
+    camBox(eX,eY,eZ-hd*0.25,hw*g,hh*g,hd*0.92,skin);
     for(var kn=0;kn<4;kn++){
-      camBox(eX+(-0.050+0.0333*kn)*w,eY+hh*0.42,eZ+hd*0.75,hw*0.135,hh*0.28,hd*0.26,skin2);
+      camBox(eX+(-0.056+0.0373*kn)*u,eY+hh*0.46,eZ+hd*0.74,hw*0.16,hh*0.30,hd*0.24,skin2);
     }
-    camBox(eX-s*hw*0.92,eY-hh*0.22,eZ-hd*0.1,hw*0.24,hh*0.30,hd*0.62,skin2);
+    camBox(eX-s*hw*0.98,eY-hh*0.30,eZ-hd*0.05,hw*0.26,hh*0.34,hd*0.58,skin2);
   }
   if(swing.power>0){
     hand(1,ph); hand(-1,ph);
