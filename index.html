@@ -394,74 +394,82 @@ body.pc #chatLog{bottom:calc(env(safe-area-inset-bottom) + 152px);width:min(46%,
 body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;transform:translateX(-50%);width:min(440px,76vw)}
 
 /* ===== mobile landscape ===== */
-@media (orientation:landscape) and (max-height:600px){
-  #topLeft{top:calc(env(safe-area-inset-top) + 6px);left:8px;gap:4px;max-width:42%}
-  .pill{font-size:12.5px;padding:3px 9px 3px 7px}
-  .pill .cic{font-size:11px}
-  #objBanner{font-size:10px;padding:3px 7px;border-radius:6px}
-  #gauges{width:118px;gap:3px;margin-top:0}
-  .gauge{font-size:8px;gap:4px}
-  .glabel{width:34px;font-size:7.5px}
-  .gval{font-size:7.5px;min-width:26px}
-  .gtrack{height:5px}
-  #topRight{top:calc(env(safe-area-inset-top) + 6px);right:8px;gap:4px}
-  .trBtns{gap:4px}
-  .square{width:28px;height:28px;font-size:13px;border-radius:8px}
-  #radarWrap{width:60px;height:60px;border-radius:9px}
-  #mission{top:calc(env(safe-area-inset-top) + 4px);font-size:10px;padding:3px 8px;gap:5px}
-  #mission .mk{font-size:9px}
-  #teamDots i{width:7px;height:7px}
-  #cross{width:18px;height:18px}
-  #tgt{top:calc(50% + 16px);width:112px}
-  #tgtName{font-size:9px}
-  #actions{width:142px;height:142px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 4px)}
-  #btnPunch{width:70px;height:70px;font-size:23px}
-  #btnVac{right:80px;bottom:2px;width:52px;height:52px;font-size:18px}
-  #btnPower{right:2px;bottom:80px;width:52px;height:52px;font-size:18px}
-  #btnBomb{right:70px;bottom:66px;width:44px;height:44px;font-size:16px}
-  .act em{font-size:7px}
-  #joyZone{width:40%;height:74%}
-  #joyBase{width:88px;height:88px}
-  #joyKnob{width:42px;height:42px}
-  #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 150px);max-width:48vw}
-  .ctx{padding:5px 10px;font-size:11px}
-  #toasts{bottom:calc(env(safe-area-inset-bottom) + 144px);width:52%}
-  .toast{font-size:11px;padding:4px 10px}
-  #hint{bottom:calc(env(safe-area-inset-bottom) + 66px);font-size:9.5px;max-width:46%;padding:5px 10px;line-height:1.4}
-  #chatLog{bottom:calc(env(safe-area-inset-bottom) + 150px);width:min(44%,260px)}
-  #chatLog .cm{font-size:10.5px;padding:3px 8px}
-  #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 148px);left:50%;transform:translateX(-50%);width:min(420px,80vw)}
-  .qc{padding:6px 8px;font-size:10.5px}
-  #ovlLobby .lobbyTop{top:calc(env(safe-area-inset-top) + 6px)}
-  .lbBrand{font-size:19px}
-  .lbSub,.lbBadge{display:none}
-  .lbBottom{max-height:82vh;padding:10px}
-  #cash b{font-size:21px}
-  #cash .cur{font-size:12px}
-  #tankDial{width:58px;height:58px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 148px)}
-  #tankDial .tv{font-size:12px}
-  #tankDial .tl{font-size:7px}
-  #hotbar{left:50%;top:auto;transform:translateX(-50%);flex-direction:row;bottom:calc(env(safe-area-inset-bottom) + 6px);gap:4px}
-  #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 212px)}
-  #hotbar .slot{width:38px;height:38px;border-radius:9px}
-  #hotbar .slot i{font-size:14px}
-  #hotbar .slot span{display:none}
-  #discCard{width:min(158px,40vw);padding:6px 8px}
-  #discCard .dn{font-size:11px}
-  #discCard .ds{font-size:9px}
-}
-@media (orientation:landscape) and (max-height:420px){
-  #actions{width:124px;height:124px}
-  #btnPunch{width:62px;height:62px;font-size:20px}
-  #btnVac{right:70px;bottom:2px;width:46px;height:46px;font-size:16px}
-  #btnPower{right:2px;bottom:70px;width:46px;height:46px;font-size:16px}
-  #btnBomb{right:62px;bottom:58px;width:40px;height:40px;font-size:14px}
-  #radarWrap{width:52px;height:52px}
-  #gauges{width:104px}
-  #chatLog{width:min(40%,210px)}
-  #hint{display:none!important}
-}
+  body.landscape-ui #topLeft{top:calc(env(safe-area-inset-top) + 6px);left:8px;gap:4px;max-width:42%}
+  body.landscape-ui .pill{font-size:12.5px;padding:3px 9px 3px 7px}
+  body.landscape-ui .pill .cic{font-size:11px}
+  body.landscape-ui #objBanner{font-size:10px;padding:3px 7px;border-radius:6px}
+  body.landscape-ui #gauges{width:118px;gap:3px;margin-top:0}
+  body.landscape-ui .gauge{font-size:8px;gap:4px}
+  body.landscape-ui .glabel{width:34px;font-size:7.5px}
+  body.landscape-ui .gval{font-size:7.5px;min-width:26px}
+  body.landscape-ui .gtrack{height:5px}
+  body.landscape-ui #topRight{top:calc(env(safe-area-inset-top) + 6px);right:8px;gap:4px}
+  body.landscape-ui .trBtns{gap:4px}
+  body.landscape-ui .square{width:28px;height:28px;font-size:13px;border-radius:8px}
+  body.landscape-ui #radarWrap{width:60px;height:60px;border-radius:9px}
+  body.landscape-ui #mission{top:calc(env(safe-area-inset-top) + 4px);font-size:10px;padding:3px 8px;gap:5px}
+  body.landscape-ui #mission .mk{font-size:9px}
+  body.landscape-ui #teamDots i{width:7px;height:7px}
+  body.landscape-ui #cross{width:18px;height:18px}
+  body.landscape-ui #tgt{top:calc(50% + 16px);width:112px}
+  body.landscape-ui #tgtName{font-size:9px}
+  body.landscape-ui #actions{width:142px;height:142px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 4px)}
+  body.landscape-ui #btnPunch{width:70px;height:70px;font-size:23px}
+  body.landscape-ui #btnVac{right:80px;bottom:2px;width:52px;height:52px;font-size:18px}
+  body.landscape-ui #btnPower{right:2px;bottom:80px;width:52px;height:52px;font-size:18px}
+  body.landscape-ui #btnBomb{right:70px;bottom:66px;width:44px;height:44px;font-size:16px}
+  body.landscape-ui .act em{font-size:7px}
+  body.landscape-ui #joyZone{width:40%;height:74%}
+  body.landscape-ui #joyBase{width:88px;height:88px}
+  body.landscape-ui #joyKnob{width:42px;height:42px}
+  body.landscape-ui #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 150px);max-width:48vw}
+  body.landscape-ui .ctx{padding:5px 10px;font-size:11px}
+  body.landscape-ui #toasts{bottom:calc(env(safe-area-inset-bottom) + 144px);width:52%}
+  body.landscape-ui .toast{font-size:11px;padding:4px 10px}
+  body.landscape-ui #hint{bottom:calc(env(safe-area-inset-bottom) + 66px);font-size:9.5px;max-width:46%;padding:5px 10px;line-height:1.4}
+  body.landscape-ui #chatLog{bottom:calc(env(safe-area-inset-bottom) + 150px);width:min(44%,260px)}
+  body.landscape-ui #chatLog .cm{font-size:10.5px;padding:3px 8px}
+  body.landscape-ui #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 148px);left:50%;transform:translateX(-50%);width:min(420px,80vw)}
+  body.landscape-ui .qc{padding:6px 8px;font-size:10.5px}
+  body.landscape-ui #ovlLobby .lobbyTop{top:calc(env(safe-area-inset-top) + 6px)}
+  body.landscape-ui .lbBrand{font-size:19px}
+  body.landscape-ui .lbSub, body.landscape-ui .lbBadge{display:none}
+  body.landscape-ui .lbBottom{max-height:82vh;padding:10px}
+  body.landscape-ui #cash b{font-size:21px}
+  body.landscape-ui #cash .cur{font-size:12px}
+  body.landscape-ui #tankDial{width:58px;height:58px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 148px)}
+  body.landscape-ui #tankDial .tv{font-size:12px}
+  body.landscape-ui #tankDial .tl{font-size:7px}
+  body.landscape-ui #hotbar{left:50%;top:auto;transform:translateX(-50%);flex-direction:row;bottom:calc(env(safe-area-inset-bottom) + 6px);gap:4px}
+  body.landscape-ui #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 212px)}
+  body.landscape-ui #hotbar .slot{width:38px;height:38px;border-radius:9px}
+  body.landscape-ui #hotbar .slot i{font-size:14px}
+  body.landscape-ui #hotbar .slot span{display:none}
+  body.landscape-ui #discCard{width:min(158px,40vw);padding:6px 8px}
+  body.landscape-ui #discCard .dn{font-size:11px}
+  body.landscape-ui #discCard .ds{font-size:9px}
 
+/* ----- 가장 낮은 가로 화면 (작은 폰) ----- */
+body.landscape-ui.tiny-ui #actions{width:124px;height:124px}
+  body.landscape-ui.tiny-ui #btnPunch{width:62px;height:62px;font-size:20px}
+  body.landscape-ui.tiny-ui #btnVac{right:70px;bottom:2px;width:46px;height:46px;font-size:16px}
+  body.landscape-ui.tiny-ui #btnPower{right:2px;bottom:70px;width:46px;height:46px;font-size:16px}
+  body.landscape-ui.tiny-ui #btnBomb{right:62px;bottom:58px;width:40px;height:40px;font-size:14px}
+  body.landscape-ui.tiny-ui #radarWrap{width:52px;height:52px}
+  body.landscape-ui.tiny-ui #gauges{width:104px}
+  body.landscape-ui.tiny-ui #chatLog{width:min(40%,210px)}
+  body.landscape-ui.tiny-ui #hint{display:none!important}
+
+/* ===== 세로 화면을 90도 돌려 가로로 강제 (카카오톡 인앱·회전 잠금 대응) =====
+   body 에 transform 을 걸면 position:fixed 자식들이 body 박스를 기준으로 잡힌다.
+   실제 가로 화면이 되면(innerWidth>innerHeight) JS 가 이 클래스를 자동으로 뗀다. */
+body.force-land{position:fixed;left:0;top:0;margin:0;overflow:hidden;
+  transform-origin:0 0;background:#070609;touch-action:none}
+body.force-land #gl,body.force-land #fx,body.force-land #vig,body.force-land #rage,body.force-land #hud{position:absolute}
+/* 회전 상태에서는 vh 가 세로 화면 기준이라 팬널이 화면을 넘친다 -> % 로 바꿔준다 */
+body.force-land .card{max-height:88%}
+body.force-land .lbBottom{max-height:88%}
+body.force-land .lobbyWrap{max-height:100%}
 </style>
 </head>
 <body>
@@ -600,6 +608,7 @@ body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;tra
   <div class="hr"></div>
   <button class="bigBtn amber" id="btnShop">⚙️ 업그레이드 상점 <span style="opacity:.65;font-size:11px">(B)</span></button>
   <button class="bigBtn" id="btnHelp">📖 조작법 / 게임 방법</button>
+  <button class="bigBtn" id="btnLandToggle">🔄 가로 화면 강제: 켜짐</button>
   <button class="bigBtn hide" id="btnNewWorldMenu">🔄 새 감옥 시작 (모두 함께)</button>
   <button class="bigBtn danger" id="btnReset">🗑 내 세이브 초기화</button>
   <div id="resetConfirm" class="hide" style="margin-top:8px">
@@ -623,7 +632,8 @@ body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;tra
   <div class="stat" style="margin-bottom:7px"><div class="k">시점</div><div class="v" style="font-family:var(--font-kr);font-size:12px">화면을 드래그 (PC: 마우스 드래그)</div></div>
   <div class="stat" style="margin-bottom:7px"><div class="k">펀치</div><div class="v" style="font-family:var(--font-kr);font-size:12px">펀치 버튼 또는 화면 톡 (PC: 클릭 / Space)</div></div>
   <div class="stat" style="margin-bottom:7px"><div class="k">강타 ⚡</div><div class="v" style="font-family:var(--font-kr);font-size:12px">쿨타임 15초의 한 방</div></div>
-  <div class="stat" style="margin-bottom:7px"><div class="k">청소기 🌀</div><div class="v" style="font-family:var(--font-kr);font-size:12px">누르고 있으면 파편을 빨아들인다</div></div>
+  <div class="stat" style="margin-bottom:7px"><div class="k">청소기 🌀</div><div class="v" style="font-family:var(--font-kr);font-size:12px">누른 채 드래그하면 시점이 같이 돌아간다</div></div>
+  <div class="stat" style="margin-bottom:7px"><div class="k">가로 화면 📱</div><div class="v" style="font-family:var(--font-kr);font-size:12px">세로로 열리면 입장할 때 90도 돌려 가로로 보여준다 (메뉴에서 끄기)</div></div>
   <div class="stat" style="margin-bottom:7px"><div class="k">분쇄기 ♻️</div><div class="v" style="font-family:var(--font-kr);font-size:12px">탱크를 비우면 코인이 된다</div></div>
   <div class="stat"><div class="k">분노 😤</div><div class="v" style="font-family:var(--font-kr);font-size:12px">연타로 게이지가 차면 잠시 폭주</div></div>
   <button class="bigBtn ghost" id="btnCloseHelp" style="margin-top:14px">닫기</button>
@@ -1318,12 +1328,39 @@ function resetAll(){
 }
 
 /* ===================== collision ===================== */
+/* 바닥에 깔린 그레이트 분쇄기(GRATE)와 쪽지·키는 밟고 다닐 수 있게 제외하고,
+   서 있는 프롭(침대·변기·분쇄기·상자·보물상자·다이너마이트·은닉처)은 반경 충돌 박스로 막는다. */
+var PROP_BOX=[
+  {x0:6.45,x1:11.15,z0:3.25,z1:4.60,id:'침대'},
+  {x0:3.20,x1:4.00,z0:10.40,z1:11.20,id:'변기'},
+  {x0:3.50,x1:5.95,z0:3.50,z1:5.95,id:'분쇄기'},
+  {x0:28.15,x1:29.45,z0:1.15,z1:2.45,id:'상자'},
+  {x0:29.95,x1:31.05,z0:0.55,z1:1.65,id:'상자'},
+  {x0:36.35,x1:37.65,z0:1.35,z1:2.65,id:'상자'},
+  {x0:44.25,x1:45.75,z0:14.55,z1:15.85,id:'보물상자'}
+];
+var PROP_STASH={x0:16.85,x1:17.50,z0:25.10,z1:25.80,id:'은닉처'};
+var PROP_BOMB={x0:34.10,x1:34.68,z0:4.34,z1:4.92,id:'다이너마이트'};
+function boxHit(x,z,r,b){
+  var cx=x<b.x0?b.x0:(x>b.x1?b.x1:x);
+  var cz=z<b.z0?b.z0:(z>b.z1?b.z1:z);
+  var dx=x-cx, dz=z-cz;
+  return (dx*dx+dz*dz)<r*r;
+}
+function blockedProp(x,z,r){
+  var i;
+  for(i=0;i<PROP_BOX.length;i++){ if(boxHit(x,z,r,PROP_BOX[i])) return true; }
+  if(!items.stash&&boxHit(x,z,r,PROP_STASH)) return true;
+  if(!items.bombTaken&&boxHit(x,z,r,PROP_BOMB)) return true;
+  return false;
+}
 function blocked(x,z){
   var r=0.42;
   if(solidTile(Math.floor((x-r)/T),Math.floor((z-r)/T))) return true;
   if(solidTile(Math.floor((x+r)/T),Math.floor((z-r)/T))) return true;
   if(solidTile(Math.floor((x-r)/T),Math.floor((z+r)/T))) return true;
   if(solidTile(Math.floor((x+r)/T),Math.floor((z+r)/T))) return true;
+  if(blockedProp(x,z,r)) return true;
   return false;
 }
 
@@ -2549,9 +2586,20 @@ function hideHint(){
 function resetJoy(){
   var z=$('joyZone'), b=$('joyBase');
   if(!z||!b) return;
+  var r=joyRect();
   b.style.left='86px';
-  b.style.top=(z.clientHeight-92)+'px';
+  b.style.top=Math.max(0,r.height-92)+'px';
   $('joyKnob').style.transform='translate(-50%,-50%)';
+}
+/* 조이존의 로컬(회전 전) 사각형 — force-land 에서는 getBoundingClientRect 가 화면 좌표라 쓸 수 없다 */
+function joyRect(){
+  var z=$('joyZone');
+  if(!z) return {left:0,top:0,right:0,bottom:0,width:0,height:0};
+  if(!forceLandOn) return z.getBoundingClientRect();
+  var vs=localViewSize();
+  var w=z.offsetWidth||Math.round(vs.w*0.42);
+  var h=z.offsetHeight||Math.round(vs.h*0.7);
+  return {left:0,top:vs.h-h,right:w,bottom:vs.h,width:w,height:h};
 }
 function bindInput(){
   var fxc=$('fx');
@@ -2582,8 +2630,9 @@ function bindInput(){
     if(pcMode) return;
     if(lookPid!==null) return;
     if(paused) return;
+    var lp=toLocal(e.clientX,e.clientY);
     lookPid=e.pointerId;
-    lookX=e.clientX; lookY=e.clientY; lookT=performance.now(); lookMoved=0;
+    lookX=lp.x; lookY=lp.y; lookT=performance.now(); lookMoved=0;
     try{ fxc.setPointerCapture(e.pointerId); }catch(err){}
     ensureAudio(); resumeAudio();
     hideHint();
@@ -2591,8 +2640,9 @@ function bindInput(){
   fxc.addEventListener('pointermove',function(e){
     if(pcMode) return;
     if(e.pointerId!==lookPid) return;
-    var dx=e.clientX-lookX, dy=e.clientY-lookY;
-    lookX=e.clientX; lookY=e.clientY;
+    var lp=toLocal(e.clientX,e.clientY);
+    var dx=lp.x-lookX, dy=lp.y-lookY;
+    lookX=lp.x; lookY=lp.y;
     lookMoved+=Math.abs(dx)+Math.abs(dy);
     if(paused) return;
     yaw+=dx*0.0052;
@@ -2614,9 +2664,10 @@ function bindInput(){
   z.addEventListener('pointerdown',function(e){
     if(joyPid!==null) return;
     joyPid=e.pointerId;
-    var r=z.getBoundingClientRect();
-    joyCX=clamp(e.clientX,r.left+56,r.right-56);
-    joyCY=clamp(e.clientY,r.top+56,r.bottom-56);
+    var r=joyRect();
+    var lp=toLocal(e.clientX,e.clientY);
+    joyCX=clamp(lp.x,r.left+56,r.right-56);
+    joyCY=clamp(lp.y,r.top+56,r.bottom-56);
     b.style.left=(joyCX-r.left)+'px';
     b.style.top=(joyCY-r.top)+'px';
     b.classList.add('on');
@@ -2627,7 +2678,8 @@ function bindInput(){
   });
   z.addEventListener('pointermove',function(e){
     if(e.pointerId!==joyPid) return;
-    var dx=e.clientX-joyCX, dy=e.clientY-joyCY;
+    var lp=toLocal(e.clientX,e.clientY);
+    var dx=lp.x-joyCX, dy=lp.y-joyCY;
     var d=Math.sqrt(dx*dx+dy*dy);
     if(d>joyMax){ dx=dx/d*joyMax; dy=dy/d*joyMax; }
     knob.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px), calc(-50% + '+dy.toFixed(1)+'px))';
@@ -2645,27 +2697,69 @@ function bindInput(){
   z.addEventListener('pointerup',endJoy);
   z.addEventListener('pointercancel',endJoy);
 
-  /* action buttons */
+  /* action buttons: 누른 채 드래그하면 시점도 같이 회전 (오른손 엄지 하나로 빨아들이며 둘러보기) */
+  var holdLook={};
+  function bindPressLook(btn,key,onDown,onUp){
+    if(!btn) return;
+    btn.addEventListener('pointerdown',function(e){
+      if(paused) return;
+      e.preventDefault(); e.stopPropagation();
+      var lp=toLocal(e.clientX,e.clientY);
+      holdLook[key]={pid:e.pointerId,x:lp.x,y:lp.y,moved:0};
+      try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+      if(onDown) onDown(e);
+    });
+    btn.addEventListener('pointermove',function(e){
+      var h=holdLook[key];
+      if(!h||e.pointerId!==h.pid) return;
+      var lp=toLocal(e.clientX,e.clientY);
+      var dx=lp.x-h.x, dy=lp.y-h.y;
+      h.x=lp.x; h.y=lp.y;
+      if(paused) return;
+      h.moved+=Math.abs(dx)+Math.abs(dy);
+      if(h.moved>10) hideHint();
+      yaw+=dx*BTN_LOOK_X;
+      pitch=clamp(pitch-dy*BTN_LOOK_Y,-1.32,1.32);
+      e.preventDefault();
+    });
+    function end(e){
+      var h=holdLook[key];
+      if(!h) return;
+      if(e&&e.pointerId!==undefined&&e.pointerId!==h.pid) return;
+      holdLook[key]=null;
+      if(e&&e.preventDefault) e.preventDefault();
+      if(onUp) onUp(e);
+    }
+    btn.addEventListener('pointerup',end);
+    btn.addEventListener('pointercancel',end);
+    btn.addEventListener('pointerleave',function(e){
+      /* 포인터 캡처가 걸려 있으면 버튼 밖으로 나가도 계속 회전 */
+      var h=holdLook[key];
+      if(!h) return;
+      var cap=false;
+      try{ cap=!!(btn.hasPointerCapture&&btn.hasPointerCapture(e.pointerId)); }catch(err){}
+      if(!cap) end(e);
+    });
+  }
   var bp=$('btnPunch');
-  bp.addEventListener('pointerdown',function(e){ e.preventDefault(); punchHold=true; punch(); });
-  bp.addEventListener('pointerup',function(){ punchHold=false; });
-  bp.addEventListener('pointerleave',function(){ punchHold=false; });
-  bp.addEventListener('pointercancel',function(){ punchHold=false; });
+  bindPressLook(bp,'punch',function(){ punchHold=true; punch(); },function(){ punchHold=false; });
 
   var bv=$('btnVac');
   function vacStart(e){
-    e.preventDefault();
+    if(e&&e.preventDefault) e.preventDefault();
     ensureAudio(); resumeAudio();
     vacOn=true; bv.classList.add('on'); vacSound(true); hideHint();
   }
   function vacEnd(e){
-    if(e) e.preventDefault();
+    if(e&&e.preventDefault) e.preventDefault();
     vacOn=false; bv.classList.remove('on'); vacSound(false);
   }
-  bv.addEventListener('pointerdown',vacStart);
-  bv.addEventListener('pointerup',vacEnd);
-  bv.addEventListener('pointerleave',vacEnd);
-  bv.addEventListener('pointercancel',vacEnd);
+  bindPressLook(bv,'vac',vacStart,vacEnd);
+  /* 캡처가 빠진 브라우저·화면 밖 손가락 해제 대비 */
+  document.addEventListener('pointerup',function(e){
+    if(holdLook.punch&&e.pointerId===holdLook.punch.pid){ holdLook.punch=null; punchHold=false; }
+    if(holdLook.vac&&e.pointerId===holdLook.vac.pid){ holdLook.vac=null; vacEnd(null); }
+  });
 
   $('btnPower').addEventListener('pointerdown',function(e){
     e.preventDefault(); ensureAudio(); resumeAudio(); powerPunch();
@@ -2696,6 +2790,7 @@ function bindInput(){
   $('btnShop').addEventListener('pointerdown',function(){ openShop(); });
   $('btnCloseShop').addEventListener('pointerdown',function(){ closeOverlay('ovlShop'); });
   $('btnHelp').addEventListener('pointerdown',function(){ openOverlay('ovlHelp'); });
+  $('btnLandToggle').addEventListener('pointerdown',function(e){ e.preventDefault(); toggleLandPref(); });
   $('btnCloseHelp').addEventListener('pointerdown',function(){ closeOverlay('ovlHelp'); });
   $('btnReset').addEventListener('pointerdown',function(){ $('resetConfirm').classList.toggle('hide'); });
   $('btnResetYes').addEventListener('pointerdown',function(){ resetAll(); });
@@ -2730,8 +2825,8 @@ function bindInput(){
   });
   window.addEventListener('keyup',function(e){ keys[(e.key||'').toLowerCase()]=false; });
 
-  window.addEventListener('resize',function(){ detectPC(); onResize(); });
-  window.addEventListener('orientationchange',function(){ setTimeout(function(){ detectPC(); onResize(); },120); });
+  window.addEventListener('resize',function(){ refreshView(); });
+  window.addEventListener('orientationchange',function(){ setTimeout(refreshView,120); setTimeout(refreshView,420); });
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){ save(); if(pcMode) exitLock(); }
     else lastT=0;
@@ -2751,11 +2846,106 @@ function bindInput(){
   if(sb) sb.addEventListener('pointerdown',function(e){ e.preventDefault(); openShop(); });
   bindTools();
 }
+/* ===================== 모바일 가로 모드 (강제 90도 회전) =====================
+   - 입장할 때 전체화면 + 가로 방향 잠금을 시도하고, 그래도 세로면 body.force-land 로 90도 돌려 가로 UI를 보여준다.
+   - 전화를 진짜로 돌려 native 가로가 되면(innerWidth>innerHeight) 자동으로 회전을 뺀다(이중 회전 방지).
+   - 회전 상태에서는 터치 좌표를 로컬(콘텐츠) 좌표로 바꿔서 조이스틱·시점·버튼 드래그가 화면과 똑같이 움직이게 한다. */
+var landPref=ld('landPref','1')!=='0';   /* 메뉴에서 끌 수 있음 · 기본 ON */
+var forceLandOn=false;
+var BTN_LOOK_X=0.0046, BTN_LOOK_Y=0.0042;   /* 청소기/펀치 버튼 드래그 시점 감도 */
+
+function isPhoneLike(){
+  if(pcMode) return false;
+  try{ if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches) return true; }catch(e){}
+  if(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0) return true;
+  return false;
+}
+function localViewSize(){
+  if(forceLandOn) return {w:Math.max(1,window.innerHeight),h:Math.max(1,window.innerWidth)};
+  return {w:Math.max(1,window.innerWidth),h:Math.max(1,window.innerHeight)};
+}
+/* 화면 좌표 → 게임 로컬 좌표 (force-land 는 시계방향 90도 = 화면 아래가 콘텐츠 오른쪽) */
+function toLocal(cx,cy){
+  if(!forceLandOn) return {x:cx,y:cy};
+  return {x:cy,y:window.innerWidth-cx};
+}
+function wantForceLand(){
+  if(!landPref) return false;
+  if(pcMode||lobbyMode) return false;
+  if(!isPhoneLike()) return false;
+  return window.innerHeight>window.innerWidth;   /* 세로일 때만 */
+}
+function updateViewClasses(){
+  var vs=localViewSize();
+  var land=vs.w>vs.h;
+  var compact=land&&vs.h<=600&&!pcMode;
+  var tiny=compact&&vs.h<=420;
+  var b=document.body;
+  b.classList.toggle('landscape-ui',!!compact);
+  b.classList.toggle('tiny-ui',!!tiny);
+}
+function applyForceLand(){
+  var on=wantForceLand();
+  forceLandOn=on;
+  var b=document.body;
+  if(on){
+    var w=Math.max(1,window.innerWidth), h=Math.max(1,window.innerHeight);
+    b.classList.add('force-land');
+    b.style.width=h+'px';
+    b.style.height=w+'px';
+    b.style.transform='translate('+w+'px,0) rotate(90deg)';
+  } else {
+    b.classList.remove('force-land');
+    b.style.width=''; b.style.height=''; b.style.transform='';
+  }
+  updateViewClasses();
+  return on;
+}
+/* 입장 버튼 클릭(사용자 제스처) 안에서 바로 호출해야 전체화면·방향 잠금이 먹는다 */
+function enterLandscape(){
+  if(pcMode) return;
+  try{
+    var de=document.documentElement;
+    if(de&&de.requestFullscreen){
+      var pr=de.requestFullscreen();
+      if(pr&&pr.catch) pr.catch(function(){});
+    }
+  }catch(e){}
+  try{
+    var so=window.screen&&window.screen.orientation;
+    if(so&&so.lock){
+      var lk=so.lock('landscape');
+      if(lk&&lk.catch) lk.catch(function(){});
+    }
+  }catch(e){}
+  setTimeout(refreshView,90);
+  setTimeout(refreshView,480);
+}
+function updateLandBtn(){
+  var b=$('btnLandToggle');
+  if(!b) return;
+  b.classList.toggle('hide',pcMode);
+  b.textContent=(landPref?'🔄 가로 화면 강제: 켜짐':'↕ 세로 화면 그대로: 꺼짐')+(forceLandOn?' (지금 90도 회전)':'');
+}
+function toggleLandPref(){
+  landPref=!landPref;
+  sv('landPref',landPref?'1':'0');
+  refreshView();
+  toast(landPref?(forceLandOn?'📱 가로 모드로 90도 회전했습니다':'📱 가로 화면 강제 켜짐 · 폰을 가로로 돌리면 자동으로 풀립니다')
+              :'↕ 화면을 돌리지 않고 그대로 사용합니다','jade');
+}
+/* 화면 크기·방향이 변할 때 한 번에 맞춘다 */
+function refreshView(){
+  detectPC();
+  applyForceLand();
+  onResize();
+  updateLandBtn();
+}
 function onResize(){
   var dpr=Math.min(window.devicePixelRatio||1,1.75);
-  var w=Math.max(1,window.innerWidth), h=Math.max(1,window.innerHeight);
-  glCanvas.width=Math.round(w*dpr); glCanvas.height=Math.round(h*dpr);
-  fxCanvas.width=Math.round(w*dpr); fxCanvas.height=Math.round(h*dpr);
+  var vs=localViewSize();
+  glCanvas.width=Math.round(vs.w*dpr); glCanvas.height=Math.round(vs.h*dpr);
+  fxCanvas.width=Math.round(vs.w*dpr); fxCanvas.height=Math.round(vs.h*dpr);
   fxDpr=dpr;
   resetJoy();
 }
@@ -3187,7 +3377,9 @@ function beginGame(){
   paused=false;
   lastT=0;
   net.syncT=0;
+  applyForceLand(); onResize(); updateLandBtn();
   toast('공용 감옥 '+(net.gen||worldInfo.gen||1)+'호 · 팀 탈옥 시작!','jade');
+  if(forceLandOn) setTimeout(function(){ toast('📱 폰을 가로로 돌리면 더 넓게 플레이할 수 있어요','jade'); },1400);
   ensureAudio(); resumeAudio();
   if(pcMode) showLockHint(true);
 }
@@ -3327,7 +3519,7 @@ function bindLobby(){
       btns[idx].addEventListener('click',function(e){ e.preventDefault(); colorTouched=true; lbSetColor(idx); prefsSave(); });
     })(i);
   }
-  var be=$('btnEnter'); if(be) be.addEventListener('click',function(e){ e.preventDefault(); enterWorld(); });
+  var be=$('btnEnter'); if(be) be.addEventListener('click',function(e){ e.preventDefault(); enterLandscape(); enterWorld(); });
   var bnw=$('btnNewWorld'); if(bnw) bnw.addEventListener('click',function(e){ e.preventDefault(); newWorld(); });
   lbSetColor(selColor);
   paintLobbyWorld({ok:true,gen:1,keyCount:0,onlineCount:0,online:[],registered:[],max:5});
@@ -3440,7 +3632,7 @@ function init(){
   destroyed.forEach(function(k){ var w=walls.get(k); if(w){ w.dead=true; w.hp=0; } });
   if(blocked(px,pz)){ px=10.5; pz=10.5; }
   buildWorld();
-  onResize();
+  refreshView();
   buildShop();
   bindInput();
   detectPC();
