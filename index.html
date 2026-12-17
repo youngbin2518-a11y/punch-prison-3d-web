@@ -2409,10 +2409,13 @@ function detectPC(){
   pcMode=!!(mq&&mq.matches)&&window.innerWidth>=720;
   document.body.classList.toggle('pc',pcMode);
   var h=$('hint');
-  if(h&&!hintGone){
-    h.innerHTML=pcMode
-      ? '화면을 <b>클릭</b>해 마우스 시점을 켜고, <b>좌클릭</b>으로 벽을 부숴라 · [1/2/3] 도구 전환'
-      : '왼쪽 스틱으로 이동 · 화면을 쓸어 시점 회전 · 가운데 벽을 향해 <b>펀치</b>를 눌러라';
+  if(!h) return;
+  if(pcMode){
+    /* PC는 하단 스킬바 + 포인터락 안내로 대신한다 */
+    h.style.display='none';
+    hintGone=true;
+  } else if(!hintGone){
+    h.innerHTML='왼쪽 스틱으로 이동 · 화면을 쓸어 시점 회전 · 가운데 벽을 향해 <b>펀치</b>를 눌러라';
   }
 }
 function requestLock(){
