@@ -2954,6 +2954,7 @@ var net={mode:'room',pid:'',busy:false,ver:0,gen:0,entered:false,max:5,
   pendingHits:[],pendingDestroy:[],pendingKeys:[],syncT:0,lobbyT:0,
   chatSeq:0,chatBusy:false};
 var worldInfo={gen:1,escaped:false,keyCount:0,onlineCount:0,registered:[]};
+var lobbyFails=0, colorTouched=false;
 var others=[];
 function animState(){
   if(swing.dur>0) return 'punch';
@@ -3006,8 +3007,7 @@ function collectedSave(){
   return {coins:coins,upg:upg,tank:tank,items:items,stats:stats};
 }
 function lbSetColor(i){
-  selColor=i;
-  var btns=document.querySelectorAll('.cbtn');
+  selColor=i;  var btns=document.querySelectorAll('.cbtn');
   for(var k=0;k<btns.length;k++) btns[k].classList.toggle('active',k===i);
   var lab=$('colorLabel');
   if(lab) lab.textContent=CH_NAMES[i];
@@ -3084,6 +3084,8 @@ function updateEnterLabel(){
   }
   var nw=$('btnNewWorld');
   if(nw) nw.classList.toggle('hide',!worldInfo.escaped);
+  /* 다른 기기에서도 내 죄수복 색을 되찾는다 (직접 고른 뒤에는 그대로) */
+  if(me&&!colorTouched&&typeof me.color==='number'&&me.color!==selColor) lbSetColor(me.color);
 }
 function enterWorld(){
   var nm=(nickName||'').trim();
@@ -3264,7 +3266,14 @@ function netTick(dt){
     if(net.lobbyT<=0&&!net.busy){
       net.lobbyT=1.7;
       net.busy=true;
-      apiGet('/api/world').then(function(d){ net.busy=false; if(d&&d.ok) paintLobbyWorld(d); });
+      apiGet('/api/world').then(function(d){
+        net.busy=false;
+        if(d&&d.ok){ lobbyFails=0; lbError(''); paintLobbyWorld(d); }
+        else {
+          lobbyFails++;
+          if(lobbyFails===2) lbError('서버를 깨우는 중… 첫 접속은 최대 1분 걸릴 수 있어요');
+        }
+      });
     }
     return;
   }
@@ -3306,7 +3315,7 @@ function bindLobby(){
   var btns=document.querySelectorAll('.cbtn');
   for(var i=0;i<btns.length;i++){
     (function(idx){
-      btns[idx].addEventListener('click',function(e){ e.preventDefault(); lbSetColor(idx); prefsSave(); });
+      btns[idx].addEventListener('click',function(e){ e.preventDefault(); colorTouched=true; lbSetColor(idx); prefsSave(); });
     })(i);
   }
   var be=$('btnEnter'); if(be) be.addEventListener('click',function(e){ e.preventDefault(); enterWorld(); });
