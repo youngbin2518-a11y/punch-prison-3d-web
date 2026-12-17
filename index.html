@@ -2550,7 +2550,8 @@ function createRoom(){
   apiPost('/api/room/create',{name:nickName,color:selColor}).then(function(d){
     if(!d||!d.ok){ lbError((d&&d.message)||'방을 만들 수 없습니다.'); return; }
     net.mode='room'; net.code=d.code; net.pid=d.pid;
-    $('lbShare').classList.remove('hide');
+    var sh=$('lbShare');
+    if(sh){ sh.classList.remove('hidden'); sh.classList.remove('hide'); }
     $('shareCodeVal').textContent=d.code;
     updateShareLink();
     lbError('');
