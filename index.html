@@ -373,25 +373,25 @@ body.lobby #vig{opacity:.55}
 #pcBar{display:none}
 #pcLockHint{display:none}
 body.pc #pcBar{display:flex;align-items:center;gap:11px;position:absolute;left:10px;
-  bottom:calc(env(safe-area-inset-bottom) + 10px);padding:7px 14px;border-radius:999px;
+  bottom:calc(env(safe-area-inset-bottom) + 8px);padding:7px 14px;border-radius:999px;
   background:rgba(8,10,14,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);
   font-size:11.5px;color:#a9b6c4;pointer-events:none;z-index:3;white-space:nowrap}
-body.pc #tankDial{right:14px;bottom:calc(env(safe-area-inset-bottom) + 62px);width:80px;height:80px}
+body.pc #tankDial{right:14px;bottom:calc(env(safe-area-inset-bottom) + 118px);width:80px;height:80px}
 body.pc #hotbar{left:50%;top:auto;transform:translateX(-50%);flex-direction:row;
-  bottom:calc(env(safe-area-inset-bottom) + 8px)}
-body.pc #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 62px)}
+  bottom:calc(env(safe-area-inset-bottom) + 56px)}
+body.pc #ctxRow{bottom:calc(env(safe-area-inset-bottom) + 116px)}
 body.pc #pcBar .kb b{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:5px;color:#eaf4ff;
   background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-family:var(--font-num);font-size:10.5px}
 body.pc #pcLockHint{display:block;position:absolute;left:50%;transform:translateX(-50%);
-  bottom:calc(env(safe-area-inset-bottom) + 52px);padding:6px 14px;border-radius:999px;font-size:11.5px;color:#cdeee6;
+  bottom:calc(env(safe-area-inset-bottom) + 112px);padding:6px 14px;border-radius:999px;font-size:11.5px;color:#cdeee6;
   background:rgba(6,14,12,.72);border:1px solid rgba(57,240,200,.28);pointer-events:none;z-index:3}
 body.pc.locked #pcLockHint,body.pc.lobby #pcLockHint{display:none}
 body.pc #joyZone,body.pc #actions{display:none!important}
 body.pc #ctxRow{right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 54px);justify-content:center;max-width:90vw}
-body.pc #hint{bottom:calc(env(safe-area-inset-bottom) + 96px)}
-body.pc #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
-body.pc #chatLog{bottom:calc(env(safe-area-inset-bottom) + 96px);width:min(46%,380px)}
-body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);width:min(440px,76vw)}
+body.pc #hint{bottom:calc(env(safe-area-inset-bottom) + 152px)}
+body.pc #toasts{bottom:calc(env(safe-area-inset-bottom) + 152px)}
+body.pc #chatLog{bottom:calc(env(safe-area-inset-bottom) + 152px);width:min(46%,380px)}
+body.pc #chatPanel{bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;transform:translateX(-50%);width:min(440px,76vw)}
 
 /* ===== mobile landscape ===== */
 @media (orientation:landscape) and (max-height:600px){
