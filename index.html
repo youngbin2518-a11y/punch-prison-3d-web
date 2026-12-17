@@ -166,6 +166,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* ===== 감옥 메뉴: 손가락 오터치 방지용 넉넉한 간격 ===== */
 #ovlMenu .card{display:flex;flex-direction:column;gap:12px;padding:20px 16px 16px}
 #ovlMenu .card>*{margin-top:0;margin-bottom:0}
+#ovlMenu .menuHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ovlMenu .menuX{flex:0 0 auto;width:38px;height:38px;border-radius:11px;font-size:17px;line-height:1;
+  color:#dfe4ea;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+#ovlMenu .menuX:active{transform:scale(.95)}
 #ovlMenu .hr{margin:3px 0}
 #ovlMenu h2{font-size:22px}
 #ovlMenu .sub{line-height:1.5}
@@ -648,7 +652,10 @@ body.force-land .lobbyWrap{max-height:100%}
 </div>
 
 <div class="ovl hide" id="ovlMenu"><div class="card">
-  <h2>감옥 메뉴</h2>
+  <div class="menuHead">
+    <h2>감옥 메뉴</h2>
+    <button class="menuX" id="btnCloseMenuTop" type="button" aria-label="메뉴 닫기">✕</button>
+  </div>
   <div class="sub" id="menuWorldLine">상시 공용 감옥 · 접속 0/5명</div>
   <div class="statGrid" id="menuStats"></div>
   <div class="hr"></div>
@@ -2843,6 +2850,7 @@ function bindInput(){
     ensureAudio();
   });
   $('btnCloseMenu').addEventListener('pointerdown',function(){ closeOverlay('ovlMenu'); });
+  $('btnCloseMenuTop').addEventListener('pointerdown',function(){ closeOverlay('ovlMenu'); });
   $('btnShop').addEventListener('pointerdown',function(){ openShop(); });
   $('btnCloseShop').addEventListener('pointerdown',function(){ closeOverlay('ovlShop'); });
   $('btnHelp').addEventListener('pointerdown',function(){ openOverlay('ovlHelp'); });
