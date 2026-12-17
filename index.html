@@ -219,8 +219,8 @@ body.lobby #vig{opacity:.55}
 .lbSub{font-size:10.5px;color:#93a2b2;margin-top:5px;letter-spacing:.6px}
 .lbBadge{display:inline-block;margin-top:8px;padding:4px 11px;border-radius:999px;font-size:10.5px;color:#bfe9de;
   background:rgba(10,26,24,.55);border:1px solid rgba(57,240,200,.28);box-shadow:0 0 18px rgba(57,240,200,.12)}
-.lobbyWrap{width:100%;max-width:520px;margin:0 auto;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);z-index:3}
-.lbBottom{width:100%;border-radius:20px;padding:13px 13px 12px;
+.lobbyWrap{width:100%;max-width:520px;margin:0 auto;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);z-index:3;display:flex;flex-direction:column;justify-content:flex-end;max-height:100vh}
+.lbBottom{width:100%;max-height:74vh;overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:13px 13px 12px;
   background:linear-gradient(180deg,rgba(18,22,29,.9),rgba(7,9,12,.97));
   border:1px solid rgba(255,255,255,.09);
   box-shadow:0 -12px 44px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07);
